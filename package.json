@@ -21,7 +21,6 @@
     "broccoli-merge-trees": "^3.0.0",
     "ember-cli-babel": "^6.6.0",
     "ember-cli-htmlbars": "^2.0.1",
-    "ember-wormhole": "0.5.5",
     "remodal": "^1.1.1",
     "resolve": "^1.8.1"
   },
@@ -54,6 +53,7 @@
     "ember-resolver": "^4.0.0",
     "ember-source": "~2.18.0",
     "ember-try": "^1.0.0",
+    "ember-wormhole": "0.5.5",
     "eslint-plugin-ember": "^5.0.0",
     "eslint-plugin-ember-suave": "^1.0.0",
     "eslint-plugin-node": "^5.2.1",

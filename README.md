@@ -7,6 +7,12 @@
 Under the hood, ember-remodal uses a jQuery-based modal library called
 [remodal](http://vodkabears.github.io/remodal/).
 
+## Changes in 2.18.1
+
+- Calling `close()` before a modal has opened now resolves the promise to the modal component. Development builds also log a warning. In 2.18.0 this call could throw.
+- The native close button now has the accessible name “Close Modal” and an English tooltip with the same text. With the default theme, Chrome previously announced the × glyph.
+- The published tarball omits the addon's development `yarn.lock`. The addon's runtime dependencies are the same as in 2.18.0.
+
 ## Compatibility
 
 2.18.1 is tested on the configurations below. [CI](https://github.com/sethbrasile/ember-remodal/actions/workflows/compatibility.yml) ran all of them on the release commit.
@@ -24,10 +30,11 @@ Separate apps that install the packed tarball (the same file that gets published
 | App     | Ember   | jQuery | Setup                                                                                              |
 | :------ | :------ | :----- | :------------------------------------------------------------------------------------------------- |
 | `floor` | 2.3.2   | 2.2.4  | Ember CLI 2.18.2 app on Node 8.17.0, with the Ember 2.3.2 runtime and template compiler swapped in |
-| `2.18`  | 2.18.2  | 3.3.1  | the same app, untouched                                                                            |
+| `2.18`  | 2.18.2  | 3.3.1  | the same app with its original runtime                                                                            |
+| `upgrade` | 2.18.2 | 3.3.1 | Ember CLI 2.18.2 app upgrading from 2.18.0 on Node 9.11.2 with Yarn Classic engine checks enabled |
 | `3.28`  | 3.28.12 | 3.8.0  | Ember CLI 3.28.6 app on Node 24.21.0, with `@ember/jquery` 0.5.2                                   |
 
-Each app opens the modal from a block trigger (`{{#modal.open}}`), opens and closes it through the `remodal` service, and checks that closing a modal that was never opened still resolves to the component.
+The floor, 2.18 and 3.28 apps install `ember-wormhole` themselves and exercise the yielded block trigger (`{{#modal.open}}`). The upgrade app uses the built-in `openButton` and the `remodal` service. It upgrades without installing wormhole or adding a Yarn resolution, checks that only the addon's lockfile entry changed, then reinstalls from the frozen lockfile. All four apps check the native close button, service open and close, and the promise returned when closing before opening.
 
 On Ember 3.28 your app needs `@ember/jquery` and the `jquery-integration` optional feature turned on. Ember warns about that flag at build time. The app then logs these deprecations from ember-remodal and ember-wormhole: `ember-global`, `this-property-fallback`, `ember-component.send-action`, `ember-views.curly-components.jquery-element`, `has-block-and-has-block-params` and `deprecated-run-loop-and-computed-dot-access`.
 
@@ -36,17 +43,7 @@ CI coverage is limited to the configurations in the tables. FastBoot, Ember Engi
 ## Installation
 `ember install ember-remodal`
 
-**Yarn Classic on Node 7 or 9.** Some existing lockfiles let the new `ember-wormhole` dependency select a Babel plugin that rejects these Node versions. If Yarn reports an incompatible Node engine for `babel-plugin-ember-modules-api-polyfill@2.13.4`, merge this setting into your app’s `package.json`, keeping any resolutions you already use. Then rerun the install and commit the updated lockfile.
-
-```json
-{
-  "resolutions": {
-    "**/ember-wormhole/ember-cli-babel": "6.17.2"
-  }
-}
-```
-
-This pins the compiler dependency for `ember-wormhole` and keeps Yarn’s engine checks enabled.
+**Using a yielded block trigger?** As in 2.18.0, your app must supply `ember-wormhole` for `{{#modal.open}}…{{/modal.open}}`. If that trigger already works in your app, keep your existing wormhole dependency. For a new setup, the classic CI apps use `ember-wormhole@0.5.5` on Ember 2.x and `ember-wormhole@0.6.1` on Ember 3.28. The built-in `openButton` and service-only usage work without wormhole.
 
 ## Upgrading to 1.0.0+
 
@@ -77,7 +74,7 @@ please feel free to fix it and PR or open an issue.
 
 * `yarn test`
 * `ember test --server`
-* `npm pack`, then `scripts/test-consumer.sh 2.18 ember-remodal-2.18.1.tgz`, to test the packed tarball in one of the apps from the Compatibility table. `floor` and `3.28` pick the other two (CI runs `3.28` on Node 24.21.0).
+* `npm pack`, then `scripts/test-consumer.sh 2.18 ember-remodal-2.18.1.tgz`, to test the packed tarball in one of the apps from the Compatibility table. Use `floor` for the oldest runtime, `upgrade` for the Node 9.11.2 upgrade test, or `3.28` for the Node 24.21.0 host.
 
 ## Building
 

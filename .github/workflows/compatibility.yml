@@ -68,6 +68,8 @@ jobs:
             node: 8.17.0
           - consumer: '2.18'
             node: 8.17.0
+          - consumer: upgrade
+            node: 9.11.2
           - consumer: '3.28'
             node: 24.21.0
     steps:

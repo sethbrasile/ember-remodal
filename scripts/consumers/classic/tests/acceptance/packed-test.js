@@ -8,7 +8,7 @@ import moduleForAcceptance from '../helpers/module-for-acceptance';
 // Written by scripts/test-consumer.sh for the consumer being run.
 import expected from '../helpers/expected';
 
-const TRIGGER = '[id^=open-button-]';
+const TRIGGER = expected.trigger;
 const TITLE = '.remodal-is-opened [data-test-id=title]';
 const NATIVE_CLOSE = '[data-test-id=nativeClose]';
 
@@ -47,11 +47,11 @@ test('the browser runs the versions this consumer names', function(assert) {
   assert.strictEqual(registeredVersion(), expected.remodal, 'ember-remodal');
 });
 
-test('the yielded trigger opens the modal and the native close button closes it', function(assert) {
+test('the app trigger opens the modal and the native close button closes it', function(assert) {
   assert.expect(6);
   visit('/');
   andThen(() => {
-    assert.strictEqual(find(TRIGGER).text().trim(), 'Show packed modal', 'the yielded trigger rendered its block');
+    assert.strictEqual(find(TRIGGER).text().trim(), 'Show packed modal', 'the trigger rendered its label');
     assert.strictEqual(find(TITLE).length, 0, 'the modal starts closed');
     click(TRIGGER);
   });
