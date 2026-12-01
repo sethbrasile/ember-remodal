@@ -31,10 +31,22 @@ Each app opens the modal from a block trigger (`{{#modal.open}}`), opens and clo
 
 On Ember 3.28 your app needs `@ember/jquery` and the `jquery-integration` optional feature turned on. Ember warns about that flag at build time. The app then logs these deprecations from ember-remodal and ember-wormhole: `ember-global`, `this-property-fallback`, `ember-component.send-action`, `ember-views.curly-components.jquery-element`, `has-block-and-has-block-params` and `deprecated-run-loop-and-computed-dot-access`.
 
-Nothing else is tested for this release. That includes every other Ember version (Ember 4 and later too), FastBoot, engines, and browsers other than Chrome.
+CI coverage is limited to the configurations in the tables. FastBoot, Ember Engines, Ember 4 and later, and browsers other than Chrome are outside that coverage.
 
 ## Installation
 `ember install ember-remodal`
+
+**Yarn Classic on Node 7 or 9.** Some existing lockfiles let the new `ember-wormhole` dependency select a Babel plugin that rejects these Node versions. If Yarn reports an incompatible Node engine for `babel-plugin-ember-modules-api-polyfill@2.13.4`, merge this setting into your app’s `package.json`, keeping any resolutions you already use. Then rerun the install and commit the updated lockfile.
+
+```json
+{
+  "resolutions": {
+    "**/ember-wormhole/ember-cli-babel": "6.17.2"
+  }
+}
+```
+
+This pins the compiler dependency for `ember-wormhole` and keeps Yarn’s engine checks enabled.
 
 ## Upgrading to 1.0.0+
 

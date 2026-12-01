@@ -33,10 +33,10 @@ PORT="${TEST_PORT:-7357}"
 case "$CONSUMER" in
   floor)
     FIXTURE=classic; CLI=2.18.2; SOURCE=2.18.2; EMBER=2.3.2; JQUERY=2.2.4
-    INSTALL_FLAGS=(--ignore-engines --ignore-optional --non-interactive) ;;
+    INSTALL_FLAGS=(--ignore-optional --non-interactive) ;;
   2.18)
     FIXTURE=classic; CLI=2.18.2; SOURCE=2.18.2; EMBER=2.18.2; JQUERY=3.3.1
-    INSTALL_FLAGS=(--ignore-engines --ignore-optional --non-interactive) ;;
+    INSTALL_FLAGS=(--ignore-optional --non-interactive) ;;
   3.28)
     FIXTURE=ember-3.28; CLI=3.28.6; SOURCE=3.28.12; EMBER=3.28.12; JQUERY=3.8.0
     INSTALL_FLAGS=(--non-interactive) ;;
