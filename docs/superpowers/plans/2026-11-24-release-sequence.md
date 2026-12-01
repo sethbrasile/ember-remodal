@@ -20,9 +20,13 @@ Owner decision, 2026-11-24: the `v3-available` warning keeps its wording ("ember
 
 The independent patch is epic er-cct. The migration stays under er-f0t. Its completed feasibility, readiness-prompt and guide beads remain historical evidence. er-f0t.2 closes at verified publication, so er-f0t.6 tracks the engineering work that has to finish earlier. If Seth decides to skip the patch publish, record that disposition on er-cct.2 before promoting 2.19. An older patch published later must never move `latest` backwards.
 
-**December 1 patch review.** The candidate from Actions run `45493917080` is superseded. Use the latest verification on er-cct.2 for the release commit, CI run and tarball hash. The native close button now has an explicit accessible name as well as its tooltip. Some Yarn Classic apps on Node 7 and 9 need the scoped resolution in the patch README to upgrade. Include this compatibility decision in the approval to move `latest`. Carry the label, packed-consumer assertions and install findings forward on er-f0t.6.
+**December 1 scope decision.** Seth selected the narrower 2.18.1 after the strict Yarn upgrade test and an independent Fable review. The patch fixes close-before-open and the native close button’s accessible name. Its runtime dependency map matches 2.18.0. Apps using a yielded block opener supply `ember-wormhole` just as they did on 2.18.0. Keep that dependency change deferred on 2.x unless it passes the legacy upgrade check.
 
-## 2.18.1 implementation handoff
+The patch workflow tests the three block-trigger hosts with their own wormhole dependency. A fourth host uses the built-in opener on Node 9.11.2 with strict Yarn. It opens and closes a modal on published 2.18.0, upgrades using the CI tarball, compares the other lockfile entries, and runs the browser checks after a frozen reinstall. Use the latest verification on er-cct.2 for the approved scope’s SHA, run and tarball hash. Runs 45493917080 and 46753921017 built superseded candidates.
+
+## Original November patch handoff (historical)
+
+The steps below record the original probe design. The December 1 decision above supersedes its host-independent wormhole requirement and three-consumer matrix.
 
 Start in the **main checkout** and claim `er-cct.1`. Locate `fix/2.18.1-compat` with `git worktree list`; the branch is backed up on origin and its original worktree is temporary. The verified starting commit is `3b6f174`, based on `v2.18.0`. It already supplies the wormhole runtime dependency, fixes close-before-open, names the native close button and sets both version locations. Preserve the classic API, string actions, service properties, RSVP results and existing toolchain floors.
 
@@ -73,7 +77,8 @@ Work one grouping at a time. Record each verification on its existing bead.
    lookup goes away, while open()/close() on the promise result still work.
    Preserve all warning IDs, anchors and opt-out behavior. Remove each of the
    ten warning calls in turn, see a relevant test fail, restore it and record
-   the ten-row mutation table. Verify suite, pack and the three consumer configurations.
+   the ten-row mutation table. Verify the suite, pack, three block-trigger hosts
+   and the strict Node 9 upgrade without wormhole.
 
 2. Grouping 2, er-f0t.7. On pending/release-prep fix the install tag, CSS
    import, private imports in displayed/copied examples, sample dialog-state
@@ -105,7 +110,7 @@ Seth runs `npm login` and every `npm publish` in his own terminal. This workstat
 
 Wrap the whole publish block in a Bash subshell with `set -euo pipefail`. A download, checksum, login or registry check that fails must stop execution before publication. After login, recheck the expected previous `latest` and that the target version is absent. Pass the public npm registry and the intended dist-tag explicitly to the publish command.
 
-- **2.18.1** comes from `fix/2.18.1-compat`. Verify the published tarball and Git tag against the approved candidate, and `latest=2.18.1`. The release notes list the fixes and the two visible differences from 2.18.0: the native close button gains `title="Close Modal"`, an English hover tooltip, and the tarball no longer carries `yarn.lock`. Update the exact-version lines (`README.md:107`, `MIGRATION.md:156`) on `pending/release-prep`. That satisfies er-cct.2, and the lines reach master with the approved integration.
+- **2.18.1** comes from `fix/2.18.1-compat`. Verify the published tarball and Git tag against the approved candidate, and `latest=2.18.1`. Use the patch README’s 2.18.1 notes for close-before-open, the explicitly named close button and English tooltip, and the omission of the development lockfile. Include the existing host requirement for yielded block triggers. Update the exact-version lines (`README.md:107`, `MIGRATION.md:156`) on `pending/release-prep`. That satisfies er-cct.2, and the lines reach master with the approved integration.
 - **2.19.0 and 3.0.0-beta.0** publish in one window, 2.19.0 first. Present both candidates in one approval request and start only when both are verified. If the beta publish fails after 2.19.0 is out, report it at once. `latest` stays at 2.19.0.
 - **Pages** uses the tested modern commit. Include master integration and its automatic workflows in the approval request. Switch the source to Actions, run the intended deploy, and verify the live homepage and a direct deep link. The demo's beta installation command becomes usable when the beta publishes.
 - **2.19.0** comes from `2.x`. Verify both version locations, the packaged consumer smoke, live migration anchors, the intended Git tag and `latest=2.19.0`.
