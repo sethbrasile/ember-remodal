@@ -153,7 +153,7 @@ do not sample; mark checks with no findings as clear; do not pad with maybes.
 ## Install
 
 3.0 is published under the `beta` dist-tag while it is in beta, so
-`ember-remodal@latest` still resolves to 2.18.0:
+`ember-remodal@latest` still resolves to 2.18.1:
 
 ```sh
 pnpm add ember-remodal@beta
