@@ -331,6 +331,32 @@ test('if "forService" is true, "this" is set as "name" on the remodal service', 
   });
 });
 
+test('"warn" is called if a modal is closed before opening', function(assert) {
+  assert.expect(2);
+
+  run(() => {
+    let component = this.subject({
+      warnCalled: false,
+      warn() {
+        component.set('warnCalled', true);
+      }
+    });
+
+    this.render();
+
+    assert.notOk(component.get('warnCalled'));
+    component.close();
+    assert.ok(component.get('warnCalled'));
+  });
+});
+
+test('closing an unopened modal resolves to the component', function(assert) {
+  let component = this.subject();
+  return run(() => component.close()).then((result) => {
+    assert.strictEqual(result, component);
+  });
+});
+
 test('"_destroyDomElements" calls "destroy" on "modal"', function(assert) {
   assert.expect(2);
 

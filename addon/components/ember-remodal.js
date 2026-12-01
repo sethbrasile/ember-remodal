@@ -17,6 +17,11 @@ import { warnOnce, INTERNAL_CALL } from '../utils/deprecations';
 
 export default Component.extend({
   layout,
+  warn(message, test, options) {
+    // Kept as a method so an app or a test can replace it.
+    // eslint-disable-next-line ember/new-module-imports
+    Ember.warn(message, test, options);
+  },
   remodal: service(),
   attributeBindings: ['dataTestId:data-test-id'],
   classNames: ['remodal-component'],
@@ -100,7 +105,7 @@ export default Component.extend({
     if (this.get('_remodalInstance')) {
       return this._promiseAction('close');
     } else {
-      Ember.Logger.warn(
+      this.get('warn')(
         'ember-remodal: You called "close" on a modal that has not yet been opened. This is not a big deal, but I thought you should know. The returned promise will immediately resolve.',
         false,
         { id: 'ember-remodal.close-called-on-unitialized-modal' }
