@@ -2,6 +2,12 @@
 
 This is the execution order as of 2026-11-24. It updates the [August implementation plan](2026-08-20-two-step-upgrade-path.md). The [upgrade design](../specs/2026-08-20-two-step-upgrade-path-design.md) and the four owner decisions in the finalized November review govern the migration. The full findings are on this workstation at `/home/seth/dev/ember-remodal/.agents/qc/2026-11-18-deep-review.md`. Run Beads commands from `/home/seth/dev/ember-remodal`, where the live tracker resides.
 
+## Current checkpoint, December 1
+
+Version 2.18.1 is published on npm `latest`. The public tarball matches the tested artifact at `f7c489e`, and the release tag points to that commit. Both patch beads and their epic are closed. [GitHub Release](https://github.com/sethbrasile/ember-remodal/releases/tag/v2.18.1)
+
+The native-dialog rewrite merged into `master` in PR #59. Draft PR #54 proposes updating the older classic toolchain to Ember 3.28 and currently has merge conflicts. The next planned engineering work is Grouping 1 (`er-f0t.6` and `er-f0t.5`) on `2.x`. Continue with the QC handoff below. [Merged rewrite](https://github.com/sethbrasile/ember-remodal/pull/59) · [Classic toolchain draft](https://github.com/sethbrasile/ember-remodal/pull/54)
+
 ## Release map
 
 | Bead | Work | When it can start |
@@ -53,8 +59,8 @@ Use the finalized .agents/qc/2026-11-18-deep-review.md in the main
 ember-remodal checkout and docs/superpowers/plans/2026-11-24-release-sequence.md
 on pending/release-prep. Use .agents/qc/ for cycle state. The findings and
 owner decisions are final. Skip a new deep-review. Read er-cct.1 for the
-verified patch commit and consumer evidence. A pending er-cct.2 publish
-decision does not block this session.
+verified patch commit and consumer evidence. er-cct.2 records the completed
+2.18.1 publication.
 
 Work one grouping at a time. Record each verification on its existing bead.
 
