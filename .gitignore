@@ -39,6 +39,7 @@ node_modules/
 # `prepublishOnly`'s clean-tree guard abort every publish; none of them is under
 # `files`, so ignoring them cannot affect the tarball.
 .agents/
+/.beads.gate.lock
 .claude/
 skills-lock.json
 

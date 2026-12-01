@@ -48,6 +48,8 @@ export default defineConfig([
     // question about a file that is not part of this package.
     'scripts/publish-gate/',
     '!**/.*',
+    // Archived classic consumer apps have their own toolchains and test runs.
+    '.agents/qc/',
   ]),
   js.configs.recommended,
   prettier,

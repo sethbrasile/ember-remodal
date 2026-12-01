@@ -6,7 +6,11 @@ This is the execution order as of 2026-11-24. It updates the [August implementat
 
 Version 2.18.1 is published on npm `latest`. The public tarball matches the tested artifact at `f7c489e`, and the release tag points to that commit. Both patch beads and their epic are closed. [GitHub Release](https://github.com/sethbrasile/ember-remodal/releases/tag/v2.18.1)
 
-The native-dialog rewrite merged into `master` in PR #59. Draft PR #54 proposes updating the older classic toolchain to Ember 3.28 and currently has merge conflicts. The next planned engineering work is Grouping 1 (`er-f0t.6` and `er-f0t.5`) on `2.x`. Continue with the QC handoff below. [Merged rewrite](https://github.com/sethbrasile/ember-remodal/pull/59) · [Classic toolchain draft](https://github.com/sethbrasile/ember-remodal/pull/54)
+The native-dialog rewrite merged into `master` in PR #59. Draft PR #54 proposes updating the older classic toolchain to Ember 3.28 and currently has merge conflicts. [Merged rewrite](https://github.com/sethbrasile/ember-remodal/pull/59) · [Classic toolchain draft](https://github.com/sethbrasile/ember-remodal/pull/54)
+
+The 2.19.0 candidate on `2.x` is `2deada0`. All three addon suites passed 142/142, four independent hosts tested the CI tarball, and each of the ten warning removals failed a relevant test. CI artifact `15549838721` holds the 20-file tarball with SHA-256 `998b412141920b6898f27a7c5dd298e5a529cf05c3bb49b2fb839c4666023627`. The ten-row table is on er-f0t.5 and in the commit. [Compatibility run](https://github.com/sethbrasile/ember-remodal/actions/runs/46768661909)
+
+The demo corrections landed on `pending/release-prep` at `e13a631`. For the final modern candidate, use the tested SHA and package evidence on er-f0t.8. The next outward step is Seth’s approval for Pages configuration and master integration. Confirm the homepage and a direct deep link before requesting the paired npm release window. Grouping 3 remains on er-1u2.
 
 ## Release map
 

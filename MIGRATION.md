@@ -23,7 +23,9 @@ all off with:
 
 ```js
 // config/environment.js
-ENV['ember-remodal'] = { silenceDeprecations: true };
+ENV['ember-remodal'] = Object.assign({}, ENV['ember-remodal'], {
+  silenceDeprecations: true,
+});
 ```
 
 **Step 2 — run the readiness audit.** Runtime warnings cannot see CSS
@@ -666,7 +668,9 @@ The 2.x recipe still works, but only in an app using the classic
 ```js
 // config/environment.js — classic-resolver apps only
 if (environment === 'test') {
-  ENV['ember-remodal'] = { disableAnimationWhileTesting: true };
+  ENV['ember-remodal'] = Object.assign({}, ENV['ember-remodal'], {
+    disableAnimationWhileTesting: true,
+  });
 }
 ```
 

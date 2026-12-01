@@ -12,6 +12,7 @@ config/ember-cli-update.json
 
 # Agent/QC working directories. Not package content, and not ours to reformat.
 /.agents/
+/.beads/
 /.claude/
 /docs/superpowers/
 

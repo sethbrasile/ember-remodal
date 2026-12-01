@@ -174,7 +174,7 @@ moved onto it. Install with `pnpm add ember-remodal@beta`.
   `:where(html)` so they carry zero specificity: any consumer declaration wins
   regardless of stylesheet order. See the theming section of the
   [README](README.md#theming-with-custom-properties);
-  `demo-app/styles.css`'s `demo-midnight` theme is written entirely through
+  `demo-app/styles/demo-midnight.css`'s `demo-midnight` theme is written entirely through
   them.
 - Animations are suppressed under `prefers-reduced-motion: reduce`, and the
   close/confirm/cancel colour transitions with them.

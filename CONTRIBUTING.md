@@ -96,10 +96,11 @@ before you push.
 - Vite prints the URL it chose; by default that is
   [http://localhost:5173](http://localhost:5173).
 
-The demo is a 16-route documentation site under `demo-app/`: every live
-example is rendered from the same `.gts` file that is shown as highlighted
-source beside it, via a build-time `?highlight` Vite plugin
-(`demo-app/vite/highlight.mjs`). If you touch that plugin, note that its
+The documentation site lives under `demo-app/`. Each live example uses the
+same `.gts` file for its rendered component and its source panel. The
+`?highlight` plugin in `demo-app/vite/highlight.mjs` removes `demo-hide`
+blocks and replaces private imports with public package names for display
+and copying. If you touch that plugin, note that its
 virtual module ids are deliberately suffixed with something other than a
 real extension (`.highlight.mjs`, not the source file's own extension) —
 see the comment on `VIRTUAL_SUFFIX` in the plugin. Without it, a

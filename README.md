@@ -529,7 +529,7 @@ been measured here. Every `var()` in the sheet therefore carries its default as
 an inline fallback, so an engine that does not inherit into `::backdrop` still
 paints the built-in overlay colour; what it will not pick up is _your_ override.
 If you must be certain of the overlay colour everywhere, declare it on the
-dialog directly — that is what `demo-app/styles.css` does for `demo-midnight`:
+dialog directly — that is what `demo-app/styles/demo-midnight.css` does for `demo-midnight`:
 
 ```css
 dialog.remodal-wrapper.my-theme::backdrop {
@@ -639,7 +639,7 @@ dialog.remodal-wrapper.midnight::backdrop {
 ```
 
 That is exactly how the demo app's `demo-midnight` theme is written — see
-`demo-app/styles.css` for the full worked example.
+`demo-app/styles/demo-midnight.css` for the full worked example.
 
 Finer-grained hooks are available as options: `modalClasses`, `buttonClasses`,
 `outerButtonClasses`, `innerButtonClasses`, and the per-button variants (see
