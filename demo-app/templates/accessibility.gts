@@ -28,19 +28,13 @@ import escapeRulesSrc from '../examples/accessibility/escape-rules.gts?highlight
 
   <section class="docs-section">
     <h2>Naming</h2>
-    <p><code>showModal()</code>
-      supplies
-      <code>role="dialog"</code>
-      and implicit
-      <code>aria-modal</code>, but no name.
-      <code>@title</code>
-      provides one when it's visible;
-      <code>@ariaLabel</code>
-      is the escape hatch for a modal with no visible title; and
+    <p>A dialog needs an accessible name when it opens. Use
       <code>@ariaLabelledBy</code>
-      names the dialog from your own on-screen markup instead of duplicating its
-      text. Exactly one naming attribute is ever emitted, in that precedence
-      order.</p>
+      to point to an existing label by ID. That takes precedence over
+      <code>@ariaLabel</code>, which supplies the name directly. If you omit
+      both, the dialog uses
+      <code>@title</code>
+      as its label.</p>
     <DemoExample
       @title="Three ways to name a dialog"
       @component={{NamedDialog}}

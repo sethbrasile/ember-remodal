@@ -1,7 +1,3 @@
-// A complete, realistic consumer test. It is never run as part of this
-// repo's own suite (it lives under demo-app/examples/, not tests/) — it is
-// shown source-only on the Testing page, imported through the package names
-// a consumer would use rather than #src.
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
@@ -27,9 +23,9 @@ module('Integration | checkout modal', function (hooks) {
     );
 
     await click('[data-test-id="openButton"]');
-    assert.dom(remodalDialog()).exists();
+    assert.true(remodalDialog().open);
 
     await click('[data-test-id="confirmButton"]');
-    assert.dom('[data-test-id="modalWrapper"]').doesNotExist();
+    assert.false(remodalDialog().open);
   });
 });

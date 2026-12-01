@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { createHighlighter } from 'shiki';
-import { marked } from 'marked';
+import { Marked, Renderer } from 'marked';
+import pkg from '../../package.json' with { type: 'json' };
 
 const VIRTUAL_PREFIX = '\0demo-highlight:';
 // Appended to every virtual id so it never ends in `.css` (or any other real
@@ -99,7 +100,17 @@ function langForFile(filePath) {
 
 async function highlightCode(filePath) {
   const raw = readFileSync(filePath, 'utf8');
-  const text = stripDemoMarkers(raw, filePath);
+  const text = stripDemoMarkers(raw, filePath).replace(
+    /\b(from\s+|import\s*)(['"])#src\/([^'"]+)\2/g,
+    (_, prefix, quote, source) => {
+      const path = source.replace(/\.(gts|ts)$/, '');
+      const specifier =
+        path === 'components/ember-remodal' || path === 'index'
+          ? pkg.name
+          : `${pkg.name}/${path.replace(/\/index$/, '')}`;
+      return `${prefix}${quote}${specifier}${quote}`;
+    },
+  );
   const lang = langForFile(filePath);
   const highlighter = await getHighlighter();
   const html = highlighter.codeToHtml(text, { lang, theme: 'github-dark' });
@@ -109,7 +120,26 @@ async function highlightCode(filePath) {
 async function highlightMarkdown(filePath) {
   const text = readFileSync(filePath, 'utf8');
   const highlighter = await getHighlighter();
+  const headingIds = new Set();
   const renderer = {
+    heading({ depth, tokens }) {
+      const title = this.parser.parseInline(tokens, this.parser.textRenderer);
+      const slug = title
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '')
+        .replace(/ /g, '-');
+      let id = slug;
+      for (let n = 1; headingIds.has(id); n++) id = `${slug}-${n}`;
+      headingIds.add(id);
+      return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+    link(token) {
+      if (/^(README|CHANGELOG)\.md(?:#|$)/.test(token.href)) {
+        const href = `https://github.com/sethbrasile/ember-remodal/blob/master/${token.href}`;
+        return Renderer.prototype.link.call(this, { ...token, href });
+      }
+      return false;
+    },
     code(token) {
       const requested = (token.lang ?? '').trim().split(/\s+/)[0] ?? '';
       const lang = FENCE_LANG_ALIASES[requested] ?? requested;
@@ -126,8 +156,7 @@ async function highlightMarkdown(filePath) {
       return `<pre><code>${escaped}</code></pre>`;
     },
   };
-  marked.use({ renderer });
-  const html = await marked.parse(text);
+  const html = await new Marked({ renderer }).parse(text);
   return { html, text, lang: 'markdown' };
 }
 

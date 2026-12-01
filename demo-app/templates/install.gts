@@ -1,3 +1,4 @@
+import { installCommand, stylesheetImport } from '../package-examples.ts';
 import { pageTitle } from 'ember-page-title';
 import { LinkTo } from '@ember/routing';
 import DemoExample from '../components/demo-example.gts';
@@ -41,14 +42,14 @@ import appSrc from '../app.gts?highlight';
 
   <section class="docs-section">
     <h2>Install</h2>
-    <pre><code>pnpm add ember-remodal</code></pre>
+    <pre><code>{{installCommand}}</code></pre>
   </section>
 
   <section class="docs-section">
     <h2>Stylesheet</h2>
     <p>The theme is imported by the component, so there is nothing to add to
       your build. If you want to control when it loads, import it yourself:
-      <code>import 'ember-remodal/ember-remodal.css'</code>. It ships inside
+      <code>{{stylesheetImport}}</code>. It ships inside
       <code>@layer ember-remodal</code>, so unlayered app CSS overrides it
       without a specificity fight — see
       <LinkTo @route="styling">Styling & theming</LinkTo>.</p>

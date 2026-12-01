@@ -1,3 +1,4 @@
+import { installCommand } from '../package-examples.ts';
 import { pageTitle } from 'ember-page-title';
 import { LinkTo } from '@ember/routing';
 import DemoExample from '../components/demo-example.gts';
@@ -25,7 +26,7 @@ import heroModalSrc from '../examples/getting-started/hero-modal.gts?highlight';
 
   <section class="docs-section">
     <h2>Install</h2>
-    <pre><code>pnpm add ember-remodal</code></pre>
+    <pre><code>{{installCommand}}</code></pre>
     <p><LinkTo @route="install">Full install guide →</LinkTo></p>
   </section>
 

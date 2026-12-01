@@ -26,6 +26,36 @@ module('Rendering | migration page', function (hooks) {
     assert.dom('.docs-markdown .demo-copy').exists();
   });
 
+  test('guide links resolve on the demo or point to the source document', async function (assert) {
+    await render(<template><MigrationArticle /></template>);
+    const article = document.querySelector('.docs-markdown')!;
+    const headings = [...article.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+    const ids = new Set(headings.map((heading) => heading.id));
+    assert.false(ids.has(''), 'every heading is addressable');
+    assert.strictEqual(
+      ids.size,
+      headings.length,
+      'each heading has a unique id',
+    );
+    const links = [...article.querySelectorAll('a[href]')];
+    const fragments = links
+      .map((a) => a.getAttribute('href')!)
+      .filter((href) => href.startsWith('#'));
+    assert.true(fragments.length > 0);
+    for (const fragment of fragments)
+      assert.true(ids.has(fragment.slice(1)), fragment);
+    for (const [, relative] of migrationSrc.text.matchAll(
+      /\]\(((?:README|CHANGELOG)\.md[^)]*)\)/g,
+    )) {
+      assert
+        .dom(
+          `a[href="https://github.com/sethbrasile/ember-remodal/blob/master/${relative}"]`,
+          article,
+        )
+        .exists();
+    }
+  });
+
   test('copy writes the code block to the clipboard', async function (assert) {
     let written = '';
     const originalClipboard = navigator.clipboard;

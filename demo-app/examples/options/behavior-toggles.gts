@@ -73,6 +73,7 @@ export default class BehaviorToggles extends Component {
       @closeOnOutsideClick={{this.closeOnOutsideClick}}
       @closeOnConfirm={{this.closeOnConfirm}}
       @closeOnCancel={{this.closeOnCancel}}
+      @disableNativeClose={{true}}
       @hasCustomKeyboardExit={{true}}
       as |m|
     >

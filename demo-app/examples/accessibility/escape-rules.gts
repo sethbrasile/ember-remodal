@@ -7,11 +7,11 @@ import EmberRemodal from '#src/components/ember-remodal.gts';
     @openButtonClasses="demo-button"
     @title="Escape is suppressed here"
     @closeOnEscape={{false}}
+    @disableNativeClose={{true}}
     @hasCustomKeyboardExit={{true}}
     as |m|
   >
-    <p>Escape does nothing on this modal — the button below is the declared
-      keyboard exit.</p>
+    <p>Use the button below to close this dialog with the keyboard.</p>
     <button type="button" class="remodal-cancel" {{on "click" m.closeAction}}>I
       agree, close this</button>
   </EmberRemodal>

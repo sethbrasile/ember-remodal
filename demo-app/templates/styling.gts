@@ -30,11 +30,17 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
 
   <section class="docs-section">
     <h2>Custom properties</h2>
-    <p>The palette block near the top of the stylesheet lists every token.
-      Override them on
-      <code>.remodal</code>, or scope them to one modal with a
+    <p>The palette block near the top of the stylesheet lists every token. Set
+      card and button colors on
+      <code>.remodal</code>. To theme one dialog, pass a class through
       <code>@modifier</code>
-      class.</p>
+      and set the tokens on
+      <code>dialog.remodal-wrapper</code>
+      with that class. The dialog also uses the inverse focus-ring color. For a
+      backdrop color that works across supported browsers, set
+      <code>background</code>
+      directly on the dialog’s
+      <code>::backdrop</code>, as in the midnight theme below.</p>
     <DemoExample
       @title="src/styles/ember-remodal.css"
       @source={{themeCssSrc}}
@@ -62,8 +68,8 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       <code>.remodal-close</code>,
       <code>.remodal-confirm</code>,
       <code>.remodal-cancel</code>,
-      <code>.remodal-title</code>, and
-      <code>.remodal-text</code>.</p>
+      <code>.ember-remodal-title</code>, and
+      <code>.ember-remodal-paragraph</code>.</p>
     <DemoExample
       @title="A square, outlined theme"
       @component={{BackdropAndParts}}

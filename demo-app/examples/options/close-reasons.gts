@@ -16,7 +16,7 @@ export default class CloseReasons extends Component {
       @openButton="Open and try every close path"
       @openButtonClasses="demo-button"
       @title="Close reasons"
-      @text="Confirm, cancel, Escape, the backdrop, and the ✕ button each yield a different reason."
+      @text="Confirm gives 'confirmation' and Cancel gives 'cancellation'. Escape, a backdrop click, and the close button leave the reason undefined."
       @confirmButton="Confirm"
       @cancelButton="Cancel"
       @onClose={{this.handleClose}}
