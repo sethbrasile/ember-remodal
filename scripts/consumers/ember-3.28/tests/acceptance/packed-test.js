@@ -27,7 +27,7 @@ module('Acceptance | packed ember-remodal', function (hooks) {
   });
 
   test('the yielded trigger opens the modal and the native close button closes it', async function (assert) {
-    assert.expect(5);
+    assert.expect(6);
     await visit('/');
     assert.strictEqual(find(TRIGGER).textContent.trim(), 'Show packed modal', 'the yielded trigger rendered its block');
     assert.strictEqual(find(TITLE), null, 'the modal starts closed');
@@ -37,7 +37,8 @@ module('Acceptance | packed ember-remodal', function (hooks) {
     await click(TRIGGER);
     await waitFor(TITLE, { timeout: 5000 });
     assert.strictEqual(find(TITLE).textContent.trim(), 'Packed modal', 'the trigger opened the modal');
-    assert.strictEqual(find(NATIVE_CLOSE).getAttribute('title'), 'Close Modal', 'the native close button is named');
+    assert.strictEqual(find(NATIVE_CLOSE).getAttribute('title'), 'Close Modal', 'the native close button has its tooltip');
+    assert.strictEqual(find(NATIVE_CLOSE).getAttribute('aria-label'), 'Close Modal', 'the button names its action even when the theme renders a ×');
 
     await click(NATIVE_CLOSE);
     await waitUntil(() => find(TITLE) === null, { timeout: 5000 });

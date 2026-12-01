@@ -48,7 +48,7 @@ test('the browser runs the versions this consumer names', function(assert) {
 });
 
 test('the yielded trigger opens the modal and the native close button closes it', function(assert) {
-  assert.expect(5);
+  assert.expect(6);
   visit('/');
   andThen(() => {
     assert.strictEqual(find(TRIGGER).text().trim(), 'Show packed modal', 'the yielded trigger rendered its block');
@@ -58,7 +58,8 @@ test('the yielded trigger opens the modal and the native close button closes it'
   andThen(() => waitUntil(() => find(TITLE).length === 1, 'the trigger opens the modal'));
   andThen(() => {
     assert.strictEqual(find(TITLE).text().trim(), 'Packed modal', 'the trigger opened the modal');
-    assert.strictEqual(find(NATIVE_CLOSE).attr('title'), 'Close Modal', 'the native close button is named');
+    assert.strictEqual(find(NATIVE_CLOSE).attr('title'), 'Close Modal', 'the native close button has its tooltip');
+    assert.strictEqual(find(NATIVE_CLOSE).attr('aria-label'), 'Close Modal', 'the button names its action even when the theme renders a ×');
     click(NATIVE_CLOSE);
   });
   andThen(() => waitUntil(() => find(TITLE).length === 0, 'the native close button closes the modal'));
