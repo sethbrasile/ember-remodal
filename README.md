@@ -72,7 +72,7 @@ please feel free to fix it and PR or open an issue.
 
 ## Running Tests
 
-* `yarn test`
+* `yarn ember test` to run the suite on the installed Ember version.
 * `ember test --server`
 * `npm pack`, then `scripts/test-consumer.sh 2.18 ember-remodal-2.19.0.tgz`, to test the packed tarball in one of the apps from the Compatibility table. Use `floor` for the oldest runtime, `upgrade` for the Node 9.11.2 upgrade test, or `3.28` for the Node 24.21.0 host.
 

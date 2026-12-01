@@ -29,7 +29,7 @@ jobs:
       - run: yarn install --frozen-lockfile --ignore-engines --ignore-optional --non-interactive
       - if: matrix.ember != '2.18.2'
         run: yarn add --dev --exact ember-source@${{ matrix.ember }} --ignore-engines --ignore-optional --non-interactive
-      - run: yarn test
+      - run: yarn ember test
       - if: matrix.ember == '2.18.2'
         run: yarn build --environment=production
 

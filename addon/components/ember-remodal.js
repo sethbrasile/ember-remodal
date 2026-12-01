@@ -5,7 +5,6 @@ import { inject as service } from '@ember/service';
 import $ from 'jquery';
 import { computed } from '@ember/object';
 import { reads } from '@ember/object/computed';
-import { getOwner } from '@ember/application';
 import { on } from '@ember/object/evented';
 import { Promise } from 'rsvp';
 import { scheduleOnce, next } from '@ember/runloop';
@@ -13,7 +12,7 @@ import { sendEvent } from '@ember/object/events';
 import Component from '@ember/component';
 import layout from '../templates/components/ember-remodal';
 import Ember from 'ember';
-import { warnOnce, INTERNAL_CALL } from '../utils/deprecations';
+import { getConfig, warnOnce, INTERNAL_CALL } from '../utils/deprecations';
 
 export default Component.extend({
   layout,
@@ -28,7 +27,7 @@ export default Component.extend({
   tagName: 'span',
   name: 'ember-remodal',
   modifier: '',
-  _remodalInstance: null,
+  modal: null,
   options: null,
   closeOnEscape: true,
   closeOnCancel: true,
@@ -42,6 +41,31 @@ export default Component.extend({
   erOpenButton: false,
   erCancelButton: false,
   erConfirmButton: false,
+
+  init() {
+    this._super(...arguments);
+    this._remodalInstance = this.modal;
+
+    // Ember 2.x returns the descriptor for native reads of computed properties.
+    Object.defineProperty(this, 'modal', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        if (!this._settingModal) {
+          warnOnce(
+            this._getConfig(),
+            'ember-remodal.modal-property',
+            'The "modal" property (the wrapped jQuery remodal instance, including getState()) is removed in 3.0. Use the yielded isOpen / the component\'s state, or data-test-id selectors, instead.',
+            'the-modal-property-and-getstate-is-removed'
+          );
+        }
+        return this.get('_remodalInstance');
+      },
+      set(value) {
+        this.set('_remodalInstance', value);
+      }
+    });
+  },
 
   didInsertElement() {
     scheduleOnce('afterRender', this, '_setProperties');
@@ -68,22 +92,6 @@ export default Component.extend({
       } else {
         return '';
       }
-    }
-  }),
-
-  modal: computed('_remodalInstance', {
-    get() {
-      warnOnce(
-        this._getConfig(),
-        'ember-remodal.modal-property',
-        'The "modal" property (the wrapped jQuery remodal instance, including getState()) is removed in 3.0. Use the yielded isOpen / the component\'s state, or data-test-id selectors, instead.',
-        'the-modal-property-and-getstate-is-removed'
-      );
-      return this.get('_remodalInstance');
-    },
-    set(key, value) {
-      this.set('_remodalInstance', value);
-      return value;
     }
   }),
 
@@ -138,7 +146,7 @@ export default Component.extend({
       warnOnce(
         this._getConfig(),
         'ember-remodal.component-via-service',
-        'Reaching the modal component through the service (e.g. this.remodal.get(name).open()) is removed in 3.0. Call service.open(name, options) / service.close(name) instead.',
+        'In 3.0, looking up a component as a service property (service.get(name)) is removed. Use service.open(name, options) or service.close(name). You can still call open() and close() on the component returned by either promise.',
         'reaching-the-modal-component-through-the-service-is-removed'
       );
     }
@@ -178,7 +186,7 @@ export default Component.extend({
 
   _createInstanceAndOpen() {
     let config = this._getConfig();
-    let appendTo = config && config.APP.rootElement ? config.APP.rootElement : '.ember-application';
+    let appendTo = config && config.APP && config.APP.rootElement ? config.APP.rootElement : '.ember-application';
 
     let modal = $(this.get('modalId')).remodal({
       appendTo,
@@ -188,15 +196,18 @@ export default Component.extend({
       modifier: this.get('modifier')
     });
 
-    this.set('_remodalInstance', modal);
+    // Ember.set reads the old value before notifying observers.
+    this._settingModal = true;
+    try {
+      this.set('modal', modal);
+    } finally {
+      this._settingModal = false;
+    }
     this.send('open');
   },
 
   _checkForDeprecations() {
     let config = this._getConfig();
-
-    // Debug: log config
-    // console.log('_checkForDeprecations called, config:', config);
 
     warnOnce(
       config,
@@ -260,7 +271,7 @@ export default Component.extend({
   },
 
   _getConfig() {
-    return getOwner(this).resolveRegistration('config:environment');
+    return getConfig(this);
   },
 
   _openModal() {

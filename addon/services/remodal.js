@@ -1,8 +1,7 @@
 import { assert } from '@ember/debug';
 import { computed } from '@ember/object';
-import { getOwner } from '@ember/application';
 import Service from '@ember/service';
-import { warnOnce, INTERNAL_CALL } from '../utils/deprecations';
+import { getConfig, warnOnce, INTERNAL_CALL } from '../utils/deprecations';
 
 function deprecatedOptionAlias(optionName) {
   let dependentKey = `ember-remodal.${optionName}`;
@@ -63,20 +62,16 @@ export default Service.extend({
 
   _warnOptionAlias(optionName) {
     warnOnce(
-      this._getConfig(),
+      getConfig(this),
       'ember-remodal.service-option-aliases',
       `The service's option alias properties are removed in 3.0 (first seen: "${optionName}"). Pass options through service.open(name, options) instead.`,
       'the-services-property-aliases-are-removed'
     );
   },
 
-  _getConfig() {
-    return getOwner(this).resolveRegistration('config:environment');
-  },
-
   _modalNotSetError(name) {
     warnOnce(
-      this._getConfig(),
+      getConfig(this),
       'ember-remodal.open-on-unrendered-name',
       `open()/close() was called for "${name}", which is not currently rendered. 3.0 returns a rejected promise in every build (2.x throws in development and silently no-ops in production).`,
       'serviceopen--close-on-an-unrendered-name-always-reject'

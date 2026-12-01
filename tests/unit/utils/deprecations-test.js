@@ -1,5 +1,6 @@
 import { module, test } from 'qunit';
-import { warnOnce, _resetWarnings } from 'ember-remodal/utils/deprecations';
+import { setOwner } from '@ember/application';
+import { getConfig, warnOnce, _resetWarnings } from 'ember-remodal/utils/deprecations';
 
 module('Unit | Utility | deprecations', function(hooks) {
   let warnings, originalWarn;
@@ -37,6 +38,21 @@ module('Unit | Utility | deprecations', function(hooks) {
     warnOnce(config, 'ember-remodal.test-id', 'Thing.', 'a');
 
     assert.equal(warnings.length, 0);
+  });
+
+  test('missing or throwing owner registrations leave the modal usable', function(assert) {
+    let instance = {};
+    assert.strictEqual(getConfig(instance), undefined);
+    setOwner(instance, { resolveRegistration() { throw new Error('no config'); } });
+    assert.strictEqual(getConfig(instance), undefined);
+  });
+
+  test('an absent or throwing console.warn does not interrupt the caller', function(assert) {
+    console.warn = undefined;
+    warnOnce(null, 'ember-remodal.no-console', 'Missing console method.', 'a');
+    console.warn = () => { throw new Error('host console hook'); };
+    warnOnce(null, 'ember-remodal.throwing-console', 'Throwing console method.', 'a');
+    assert.ok(true, 'both calls returned normally');
   });
 
   test('missing anchor links the guide root', function(assert) {
