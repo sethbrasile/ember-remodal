@@ -14,7 +14,7 @@
 #          and the jquery-integration optional feature
 #
 # Needs yarn 1, curl and Chrome. CI runs floor and 2.18 on Node 8.17.0 and 3.28
-# on Node 24.21.0. The app is built in a temp directory, or in $CONSUMER_DIR if set.
+# on Node 24.21.0. Each run creates a fresh temp directory under $CONSUMER_DIR or $TMPDIR.
 # Set $TEST_PORT to run two of these at once.
 #
 # The fixture apps do not list ember-wormhole or remodal. The tarball has to
@@ -67,7 +67,6 @@ limit() { if command -v timeout > /dev/null; then timeout 600 "$@"; else "$@"; f
 # browser reports in the acceptance test are the proof of what ran.
 swap_floor_runtime() {
   local downloads="$WORK/floor-runtime" file jquery_dir
-  rm -rf "$downloads"
   mkdir -p "$downloads"
   for file in "${EMBER_FLOOR_FILES[@]}"; do
     curl -fsSL --retry 3 -o "$downloads/$file" "$EMBER_FLOOR_URL/$file"
@@ -86,13 +85,17 @@ swap_floor_runtime() {
 }
 
 [ -f "$TARBALL" ] || { echo "No tarball at $TARBALL" >&2; exit 2; }
-WORK="${CONSUMER_DIR:-$(mktemp -d)}"
+WORK_PARENT="${CONSUMER_DIR:-${TMPDIR:-/tmp}}"
+mkdir -p "$WORK_PARENT"
+WORK_PARENT="$(cd "$WORK_PARENT" && pwd -P)"
+WORK="$(mktemp -d "$WORK_PARENT/ember-remodal-consumer.XXXXXXXX")"
 APP="$WORK/app"
-mkdir -p "$WORK"
-rm -rf "$APP" "$WORK/unpacked" "$WORK/broccoli-cache"
+# Yarn Classic caches local tarballs by path, even after their contents change.
+cp "$TARBALL" "$WORK/ember-remodal.tgz"
+TARBALL="$WORK/ember-remodal.tgz"
 mkdir "$WORK/unpacked"
 tar -xzf "$TARBALL" -C "$WORK/unpacked"
-PACKED="$(node -p "require('$WORK/unpacked/package/package.json').version")"
+PACKED="$(node -p 'require(process.argv[1]).version' "$WORK/unpacked/package/package.json")"
 
 echo "== consumer $CONSUMER: ember-remodal $PACKED, $(integrity "$TARBALL")"
 echo "== node $(node --version), yarn $(yarn --version), work directory $WORK"
