@@ -63,21 +63,78 @@ branch that installs it.
 
 ### The readiness audit prompt
 
-Paste everything in the block below into your coding assistant — Claude Code, Cursor, Copilot, or any agent that can search your repository.
+Paste everything in the block below into your coding assistant (Claude
+Code, Cursor, Copilot, or any agent that can search your repository). It
+measures how much of your app touches ember-remodal, audits it without
+changing anything, writes a report into your repository, and then offers to
+make the fixes. Nothing in your app changes until you say yes. A small app
+runs straight through to the report. On a large one the assistant stops
+first to agree with you on how to split the work: sections, a progress
+file, and subagents where your tool has them. To continue in a new session,
+paste the prompt again and point it at the report or progress file. An
+assistant that cannot write files gives the report in the chat, and an
+unattended run ends at the report.
 
 ```text
-Audit this Ember app for upgrade readiness from ember-remodal 2.x to 3.0. Work
-read-only. Report what needs to change, where, and how to verify the fix.
+Audit this Ember app for upgrade readiness from ember-remodal 2.x to 3.0,
+write up what you find, then offer to make the fixes. Work in four stages
+and finish each before starting the next: size, audit, report, fix.
 
-Map the app first. Identify each consuming workspace, engine, in-repo addon,
-dummy app, and shared modal wrapper. Follow actual imports, re-exports,
-renamed services, contextual components, option builders and forwarded
-arguments to their call sites. Inspect app-owned app/, src/, addon/, vendor
-overrides, styles, templates (including inline hbs, gjs and gts), JS/TS,
-build config, tests, page objects, snapshots and browser automation. Exclude
-generated output and third-party internals. If reviewing ember-remodal itself,
-treat its demo/dummy apps, consumer fixtures and consumer-facing tests as the
-callers; keep library implementation evidence separate from app findings.
+Until the person approves work in stage 4, the only files you create or
+change are the report and your own progress notes. Everything else stays as
+it is: source, tests, styles, config, dependencies, lockfiles and git
+history.
+
+If you cannot ask the person anything in this run (a headless, batch or CI
+run, or you were told not to ask), make each choice yourself where this
+prompt says to ask, note it in the report, and end after stage 3.
+
+If the person points you at a report or progress notes from an earlier run,
+read them and continue from the first unfinished item.
+
+Stage 1. Size the job and agree on how to run it.
+
+Take inventory first, by search. Identify each consuming workspace, engine,
+in-repo addon, dummy app, and shared modal wrapper, and the files that
+mention ember-remodal, er-button, the remodal service, or the modal's CSS
+and test selectors. Callers of a shared wrapper count too. Exclude
+generated output and third-party internals. If reviewing ember-remodal
+itself, treat its demo/dummy apps, consumer fixtures and consumer-facing
+tests as the callers; keep library implementation evidence separate from
+app findings.
+
+Then give the person a rough size per workspace (matching files and call
+sites) and say how you propose to run the audit.
+- If you can read every matching file in this session and still have room
+  to write the report, say so and continue without waiting.
+- If not, or you are unsure, lay out the options and wait for the person's
+  choice: sections (by workspace, directory or check group) and their
+  order; a notes file that records progress so a new session can resume; a
+  line count where a section's size is unclear; handing sections to
+  subagents or parallel tasks, if your environment has them, and what each
+  one returns. Say which you would pick and why. The person knows their
+  repo, budget and tooling, so the choice is theirs.
+
+Stage 2. Audit.
+
+This stage reads and records. Where a check below says pass, move, replace,
+update or use, record that as the fix to recommend.
+
+Follow actual imports, re-exports, renamed services, contextual components,
+option builders and forwarded arguments to their call sites. Inspect
+app-owned app/, src/, addon/, vendor overrides, styles, templates
+(including inline hbs, gjs and gts), JS/TS, build config, tests, page
+objects, snapshots and browser automation.
+
+The audit is finished when every check below has a status and evidence for
+every app in the inventory. In a sectioned run:
+- When a section is finished, write its status and its findings, with
+  file:line evidence, to the notes file before starting the next section,
+  and tell the person the path. A new session must be able to continue
+  from that file alone. If you cannot write files, give each section's
+  findings in your reply as you finish it.
+- Give each handed-off task the full text of the checks that apply to it.
+  Confirm the file:line evidence it returns before it enters the report.
 
 Check the production requirements before reporting readiness:
 0a. Resolve ember-source for each app from its manifest, workspace overrides
@@ -176,14 +233,29 @@ Warnings fire once per id, can be silenced and only cover paths exercised.
     keydown events don't trigger the native cancel event. Use a real Escape
     key in a browser test or dispatch a cancelable cancel event in Ember.
 
-Produce an ember-remodal 3.0 readiness report. List the apps, files/paths and
-tools actually examined, commands run, and any inaccessible areas. For each
-check give a status (clear, change, verify, or not applicable), all distinct
-file:line matches, the consequence, and a concrete fix or verification. Group
-repeated uses of a wrapper and list its affected callers. Separate confirmed
-breaks from visual checks and dynamic paths requiring a human or browser.
-Don't report example text, unrelated framework classes, or valid new APIs as
-defects. Never infer a clean result from an unsearched directory.
+Stage 3. Write the readiness report.
+
+Write it to a file, following this repository's conventions. Look at where
+the repo keeps docs, audits, ADRs or plans, and at its instructions for
+contributors and agents, then match their location, naming, format and
+tone. If nothing indicates a place, use docs/ if it exists and the
+repository root if not, name the file ember-remodal-3-readiness.md, and
+tell the person where it is. If you cannot write files, give the complete
+report in your reply. Leave the file uncommitted for the person to review.
+The report is complete when every app has a verdict and every check has a
+status for that app.
+
+List the apps, files/paths and tools actually examined, commands run, how
+the audit was run (one pass, sections, handed-off work) and any inaccessible
+areas. Give each finding a short stable id, such as C5-2 for the second
+finding under check 5, so the fix stage can refer to it. For each check
+give a status (clear, change, verify, or not applicable), all distinct
+file:line matches, the consequence, and a concrete fix or verification.
+Group repeated uses of a wrapper and list its affected callers. Separate
+confirmed breaks from visual checks and dynamic paths requiring a human or
+browser. Don't report example text, unrelated framework classes, or valid
+new APIs as defects. Never infer a clean result from an unsearched
+directory.
 
 Give one verdict per app: NOT READY for an unmet Ember or browser floor;
 READY WITH CHANGES for confirmed migration work; READY only when all required
@@ -195,6 +267,42 @@ version is below the floor. Separate fixes that are safe on 2.x from changes
 to make with 3.0. End with fix order and a short app-specific smoke test
 covering open, confirm, cancel, Escape, backdrop and reopening from a second
 caller where relevant. Distinguish tests you ran from tests you recommend.
+
+Stage 4. Offer the fixes.
+
+When the report is written, tell the person each verdict and where the
+report is. If the report lists no fixes, or you cannot edit files, the
+report is the handover: say so and end. Otherwise ask which of these they
+want, and make no edits until they answer:
+- the fixes that are safe on 2.x, made now;
+- those plus the changes that need 3.0. Offer this only where this branch
+  meets the Ember floor. If 3.0 is not installed there yet, ask whether to
+  install it as part of the work. Where the floor is unmet, say that these
+  changes wait for the Ember upgrade, which this prompt does not perform;
+- no fixes, with the report as the handover.
+
+If the approved fixes will not fit in one session, or the audit ran in
+sections, propose a plan and get the person's agreement first: batches in
+the report's fix order, each small enough to review and verify alone, how
+they map onto the repo's branch, commit and pull-request conventions, and
+whether to split the work across sessions or subagents as in stage 1.
+
+Track state as you fix, wherever you can write files. Keep a checkbox per
+finding id in the report file, under a note of the approved scope and
+plan. If the repo has its own tracker or task list, ask whether to use
+that instead. A new session must be able to continue from the record
+alone. Before the first fix, run the checks this repo uses (tests, lint,
+type check, build) and record what already fails. Tick a finding only after
+its verification has passed, and record what you ran and the result. If you
+cannot run it, mark the finding changed but unverified and give the person
+the command. Keep visual and browser checks open for the person. If a fix
+would change behavior beyond the migration, or the report left a decision
+open, ask before making it.
+
+The fix stage ends when every approved finding is ticked or left open with
+a reason. Finish with what changed, what is still open, and the smoke test
+and visual checks for the person to run. Leave the audit verdict as written
+and state the status after the fixes beside it.
 
 The migration guide explains each change and its fix:
 https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md
@@ -235,8 +343,7 @@ https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md
 3.0 is in beta. It is published under the `beta` dist-tag, and `latest` stays
 on the 2.x line. `npm view ember-remodal dist-tags` shows what is available:
 step 1 needs 2.19.0 under `latest`, and the install below needs a `beta` entry.
-The audit prompt only reads your code, so you can run it before either one is
-published.
+The prompt's audit changes no app code, so you can run it at any point.
 
 ```sh
 pnpm add ember-remodal@beta

@@ -20,7 +20,11 @@ Seth approved the fast-forward, and `master` moved to `475e434`. All 13 CI jobs 
 
 **Both packages are published.** Seth ran the paired publish on December 1. 2.19.0 is on `latest` (registry time 2026-12-02T03:08:54Z) and 3.0.0-beta.0 is on `beta` (03:11:41Z). Both public tarballs are byte-identical to the tested candidates: `998b4121…` for 2.19.0 and `8eb22b89…` for the beta. The annotated tags `v2.19.0` (at `2deada0`) and `v3.0.0-beta.0` (at `475e434`) are pushed. npm held the 2.19.0 upload as a staged publish until Seth approved it with `npm stage approve`. The beta appeared about two and a half minutes after its upload, so allow for that delay before treating a missing version as a failed publish.
 
-What remains: the README and changelog release wording on `pending/release-prep` needs one more `master` fast-forward, GitHub Releases for the two versions are optional, and Grouping 3 stays on er-1u2.
+`master` moved to `4af3f0c` with Seth's approval on December 1, and all 13 CI jobs passed in run 46801236943. The er-f0t epic is closed.
+
+**The audit prompt now offers fixes.** At Seth's direction the readiness audit prompt in `MIGRATION.md` runs in four stages: size, audit, report, fix. It sizes the job and opens a discussion about sections, progress notes and subagents on large apps, audits without changing app code, writes a report to the repository's conventions, and then offers the fixes with state tracking. An independent Fable review found four must-fix paths and several resumability gaps, all applied. A dogfood run on the fixture app with file-writing tools wrote only the report, found the same breaks as the earlier run, and stopped at the offer. The fix stage itself has not been exercised.
+
+What remains: GitHub Releases for the two versions are drafted and wait for Seth's approval, and Grouping 3 stays on er-1u2.
 
 ## Release map
 
