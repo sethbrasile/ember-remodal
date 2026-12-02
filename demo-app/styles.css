@@ -473,8 +473,9 @@ code {
    z-index sits above the demo's own open buttons, but a modal's <dialog> is
    rendered in the browser's top layer, which paints above every z-indexed
    element regardless of stacking context — so while a modal is open, toasts
-   are visually behind its backdrop and only become visible once it closes.
-   That's expected; see the Action hooks page for the note. */
+   sit behind its backdrop, and one that auto-dismisses before the modal
+   closes is never seen. The Action hooks example keeps an event log for
+   that reason; see the note on that page. */
 
 .demo-toasts {
   position: fixed;

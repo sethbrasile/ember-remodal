@@ -337,18 +337,18 @@ rather than winning the chain.
 
 ### Class hooks
 
-| Option                 | Default | Description                                                                          |
-| ---------------------- | ------- | ------------------------------------------------------------------------------------ |
-| `modifier`             | `''`    | Extra class on both the `<dialog>` and the card — remodal's theming hook             |
-| `modalClasses`         | —       | Extra classes for the modal card                                                     |
-| `buttonClasses`        | —       | Extra classes for **all** rendered buttons                                           |
-| `outerButtonClasses`   | —       | Extra classes for trigger (outside) buttons and links                                |
-| `innerButtonClasses`   | —       | Extra classes for confirm/cancel (inside) buttons                                    |
-| `openButtonClasses`    | —       | Extra classes for the `openButton`                                                   |
-| `openLinkClasses`      | —       | Extra classes for the `openLink`                                                     |
-| `confirmButtonClasses` | —       | Extra classes for the confirm button                                                 |
-| `cancelButtonClasses`  | —       | Extra classes for the cancel button                                                  |
-| `legacyClassNames`     | `false` | Re-emits the bare 2.x single-word class tokens — see [Styling hooks](#styling-hooks) |
+| Option                 | Default | Description                                                                                   |
+| ---------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `modifier`             | `''`    | Extra class on both the `<dialog>` and the card — remodal's theming hook                      |
+| `modalClasses`         | —       | Extra classes for the modal card                                                              |
+| `buttonClasses`        | —       | Extra classes for the open trigger and the confirm and cancel buttons; not the ✕ close button |
+| `outerButtonClasses`   | —       | Extra classes for trigger (outside) buttons and links                                         |
+| `innerButtonClasses`   | —       | Extra classes for confirm/cancel (inside) buttons                                             |
+| `openButtonClasses`    | —       | Extra classes for the `openButton`                                                            |
+| `openLinkClasses`      | —       | Extra classes for the `openLink`                                                              |
+| `confirmButtonClasses` | —       | Extra classes for the confirm button                                                          |
+| `cancelButtonClasses`  | —       | Extra classes for the cancel button                                                           |
+| `legacyClassNames`     | `false` | Re-emits the bare 2.x single-word class tokens — see [Styling hooks](#styling-hooks)          |
 
 ### Behavior
 
