@@ -9,14 +9,32 @@ import type RemodalService from '#src/services/remodal.ts';
 interface Dog {
   name: string;
   breed: string;
-  imageSeed: string;
+  photoUrl: string;
 }
 
 const DOGS: Dog[] = [
-  { name: 'Biscuit', breed: 'Corgi', imageSeed: 'biscuit-corgi' },
-  { name: 'Juniper', breed: 'Whippet', imageSeed: 'juniper-whippet' },
-  { name: 'Pepper', breed: 'Schnauzer', imageSeed: 'pepper-schnauzer' },
-  { name: 'Otis', breed: 'Beagle', imageSeed: 'otis-beagle' },
+  {
+    name: 'Biscuit',
+    breed: 'Corgi',
+    photoUrl:
+      'https://images.dog.ceo/breeds/corgi-cardigan/n02113186_13333.jpg',
+  },
+  {
+    name: 'Juniper',
+    breed: 'Whippet',
+    photoUrl: 'https://images.dog.ceo/breeds/whippet/n02091134_12759.jpg',
+  },
+  {
+    name: 'Pepper',
+    breed: 'Schnauzer',
+    photoUrl:
+      'https://images.dog.ceo/breeds/schnauzer-miniature/n02097047_1721.jpg',
+  },
+  {
+    name: 'Otis',
+    breed: 'Beagle',
+    photoUrl: 'https://images.dog.ceo/breeds/beagle/n02088364_10108.jpg',
+  },
 ];
 
 const MODAL_NAME = 'demo-dog-detail';
@@ -41,7 +59,8 @@ export default class DogList extends Component {
             {{on "click" (fn this.selectDog dog)}}
           >
             <img
-              src="https://picsum.photos/seed/{{dog.imageSeed}}/320/200"
+              class="demo-dog-photo"
+              src={{dog.photoUrl}}
               width="320"
               height="200"
               alt={{dog.name}}
@@ -61,7 +80,8 @@ export default class DogList extends Component {
       {{#if this.selectedDog}}
         <h2 id="demo-dog-heading">{{this.selectedDog.name}}</h2>
         <img
-          src="https://picsum.photos/seed/{{this.selectedDog.imageSeed}}/320/200"
+          class="demo-dog-photo"
+          src={{this.selectedDog.photoUrl}}
           width="320"
           height="200"
           alt={{this.selectedDog.name}}

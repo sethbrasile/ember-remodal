@@ -411,6 +411,11 @@ code {
   align-self: stretch;
 }
 
+.demo-dog-photo {
+  max-width: 100%;
+  object-fit: contain;
+}
+
 .demo-example-source {
   background: #24292e;
   border-radius: 0 0 10px 10px;
