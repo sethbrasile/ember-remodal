@@ -3,7 +3,7 @@
 Issue numbers refer to
 [sethbrasile/ember-remodal](https://github.com/sethbrasile/ember-remodal/issues).
 
-## 3.0.0-beta.0 (unreleased)
+## 3.0.0-beta.0 (2026-12-01)
 
 Version 3 is a ground-up rewrite as a v2 (Embroider-native) addon in
 TypeScript. The jQuery [Remodal](https://github.com/vodkabears/Remodal) library

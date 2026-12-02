@@ -16,7 +16,11 @@ Pages is live from `master` at `6491233`, switched to the Actions source. All 13
 
 The fix changes the beta package, so the earlier candidate (`ee745e00…`, from `297a31f`) is superseded. The current 39-file candidate was packed with `npm pack` from a clean tree at `8c0200f`. Its SHA-256 is `8eb22b8949450c861975f422a2c6be97b81db5bafbbea5deb276762df1afc4ac`, and the copy is in `.agents/qc/release-candidates-2026-12-01-8c0200f/`. Against the earlier candidate, only the component source, its built file, its declaration map and the README differ. The 2.19.0 candidate is unchanged.
 
-The next outward step is Seth’s approval to fast-forward `master` to the tip of `pending/release-prep`, which redeploys Pages and reruns hosted CI. The paired npm release window follows a green master run and a check of the live guide. Grouping 3 remains on er-1u2.
+Seth approved the fast-forward, and `master` moved to `475e434`. All 13 CI jobs passed in run 46797147734, Push dist and Deploy demo succeeded, and the live migration page was checked in Chrome: revised guide, a direct deep link, all ten warning anchors and all 13 in-page links.
+
+**Both packages are published.** Seth ran the paired publish on December 1. 2.19.0 is on `latest` (registry time 2026-12-02T03:08:54Z) and 3.0.0-beta.0 is on `beta` (03:11:41Z). Both public tarballs are byte-identical to the tested candidates: `998b4121…` for 2.19.0 and `8eb22b89…` for the beta. The annotated tags `v2.19.0` (at `2deada0`) and `v3.0.0-beta.0` (at `475e434`) are pushed. npm held the 2.19.0 upload as a staged publish until Seth approved it with `npm stage approve`. The beta appeared about two and a half minutes after its upload, so allow for that delay before treating a missing version as a failed publish.
+
+What remains: the README and changelog release wording on `pending/release-prep` needs one more `master` fast-forward, GitHub Releases for the two versions are optional, and Grouping 3 stays on er-1u2.
 
 ## Release map
 
