@@ -45,10 +45,10 @@ dialog's `::backdrop` now). Upgrading from 2.x? Read the
 
 ## Compatibility
 
-| ember-remodal | Ember                                                                             |
-| ------------- | --------------------------------------------------------------------------------- |
-| 3.x           | Ember >= 5.8 — any Embroider/Vite app, or classic builds via `@embroider/compat`  |
-| 2.x           | Legacy line for older Ember (classic builds, jQuery-based) — no longer maintained |
+| ember-remodal | Ember                                                                                |
+| ------------- | ------------------------------------------------------------------------------------ |
+| 3.x           | Ember >= 5.8 — any Embroider/Vite app, or classic builds with `ember-auto-import` 2+ |
+| 2.x           | Legacy line for older Ember (classic builds, jQuery-based) — no longer maintained    |
 
 The 5.8 floor is exercised in CI: the `@embroider/try` matrix runs 5.8, 5.12,
 6.4, 6.12, `latest`, `beta` and `alpha`, plus a `glimmer-component-1.1.2`

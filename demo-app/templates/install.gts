@@ -15,9 +15,9 @@ import appSrc from '../app.gts?highlight';
     <h2>Requirements</h2>
     <ul>
       <li><strong>Ember &gt;= 5.8.</strong>
-        Works in any Embroider/Vite app, and in classic builds via
-        <code>@embroider/compat</code>. Older Ember versions must stay on the
-        2.x line.</li>
+        Works in any Embroider/Vite app, and in classic builds with
+        <code>ember-auto-import</code>
+        2 or later. Older Ember versions must stay on the 2.x line.</li>
       <li><strong>Browser floor: Chrome/Edge 99, Firefox 98, Safari 15.4</strong>
         — the addon needs
         <code>dialog.showModal()</code>

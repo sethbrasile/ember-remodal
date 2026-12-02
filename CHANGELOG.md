@@ -21,7 +21,8 @@ moved onto it. Install with `pnpm add ember-remodal@beta`.
 
 - **Ember >= 5.8 is required**, and the package is a v2 addon (`"type":
 "module"`, `exports`-only entry points). It works in any Embroider/Vite app
-  and in classic builds via `@embroider/compat`. Older Ember must stay on 2.x.
+  and in classic builds with `ember-auto-import` 2 or later. Older Ember must
+  stay on 2.x.
   (#55, #45, #43)
 - **jQuery, `remodal` and `ember-wormhole` are no longer dependencies.** The
   `m.open` trigger is portaled with Ember's built-in `{{in-element}}`. (#17)

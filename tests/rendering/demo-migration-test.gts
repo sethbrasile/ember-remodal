@@ -56,6 +56,28 @@ module('Rendering | migration page', function (hooks) {
     }
   });
 
+  // ember-remodal 2.19 prints these fragments in its console warnings, as
+  // links into this guide. That release cannot be edited after it ships, so a
+  // renamed heading here turns a published warning into a dead link.
+  test('the headings that the 2.19 warnings link to keep their ids', async function (assert) {
+    await render(<template><MigrationArticle /></template>);
+
+    for (const id of [
+      'the-two-step-upgrade-path',
+      'string-actions--function-arguments',
+      'hashtracking-removed',
+      'the-services-property-aliases-are-removed',
+      'reaching-the-modal-component-through-the-service-is-removed',
+      'the-modal-property-and-getstate-is-removed',
+      'serviceopen--close-on-an-unrendered-name-always-reject',
+      'ember-remodal-class-no-longer-merges-class',
+      'er-button-the-import-path-moved-and-both-arguments-were-renamed',
+      'disableanimationwhiletesting--classic-resolver-only',
+    ]) {
+      assert.dom(`[id="${id}"]`).exists(id);
+    }
+  });
+
   test('copy writes the code block to the clipboard', async function (assert) {
     let written = '';
     const originalClipboard = navigator.clipboard;

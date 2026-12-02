@@ -12,14 +12,18 @@ document assumes you have a working 2.x integration in front of you.
 
 Do this in two steps. Do not jump straight to 3.0.
 
-**Step 1 — clear the 2.19 runtime deprecations.** Upgrade to
-`ember-remodal@2.19` and run the _app_, not just the test suite. The warnings
-are `console.warn` on purpose: they survive a production build, so a real
-session that opens every modal you actually use is the source of truth. Each
-`[ember-remodal] DEPRECATION` line names a stable id and links the section of
-this guide that replaces that usage. Warnings fire once per id per page load,
-no matter how many modals trigger them. If you are staying on 2.x, turn them
-all off with:
+**Step 1 — run the app on 2.19 and fix what it warns about.** Install
+`ember-remodal@2.19` on your existing classic stack. Keep jQuery integration
+and any host-provided wormhole used by yielded triggers working through this
+step. Open every modal in the app, including routes and features outside the
+test suite. The warnings are `console.warn` on purpose: they survive a
+production build, so a real session that opens every modal you actually use is
+the source of truth. Each `[ember-remodal] DEPRECATION` line names a stable id
+and links the section of this guide that replaces that usage. Fix each one you
+can while still on 2.19. A few replacements, such as the `state` property and
+`ember-remodal/test-support`, exist only in 3.0 and wait for the swap. Warnings
+fire once per id per page load, no matter how many modals trigger them. If you
+are staying on 2.x, turn them all off with:
 
 ```js
 // config/environment.js
@@ -28,100 +32,172 @@ ENV['ember-remodal'] = Object.assign({}, ENV['ember-remodal'], {
 });
 ```
 
-**Step 2 — run the readiness audit.** Runtime warnings cannot see CSS
-selectors, test selectors, markup assumptions, or the Ember/browser floors.
-Paste the prompt below into a coding assistant that can search the repository,
-fix what it reports, then install 3.0 and follow the rest of this guide.
+If you are upgrading, leave the warnings on. Three of them can stay in the
+console after your code is ready:
+
+- `ember-remodal.v3-available` announces the upgrade. Every app logs it.
+- `ember-remodal.component-via-service` fires when your code calls `open()` or
+  `close()` on a modal component directly. Reading the component off the
+  service, as in `this.get('remodal.my-modal')`, has to change. Calling
+  `close()` on the component that an awaited `service.open()` resolved with
+  works in both versions, and 2.19 still warns about it.
+- `ember-remodal.disable-animation-while-testing` fires when your test config
+  sets that flag. Keep the flag while you run 2.19, and switch to `setupRemodal`
+  from `ember-remodal/test-support` once 3.0 is installed.
+
+**Step 2 — audit the code, then switch versions.** Run the prompt below even
+if the console stayed quiet. The warnings cannot see CSS selectors, test
+selectors or markup assumptions, and they miss some code too. Writing to a
+modal through a service path, as in `this.set('remodal.my-modal.text', …)`,
+logs nothing. The string-action and `hashTracking` checks run once, when the
+component is inserted, so options passed later through
+`service.open(name, options)` are not checked.
+
+2.x runs on Ember 3.28 and earlier, and 3.0 needs Ember 5.8 or later, so the
+addon swap and the Ember upgrade land together. While the app is still on 2.19
+you can already move to closure actions, `service.open(name, options)` and the
+`data-test-id` selectors, which work in both versions. The `ember-remodal-`
+class hooks, `::backdrop`, the native `<dialog>` selectors and
+`ember-remodal/test-support` exist only in 3.0, so make those changes on the
+branch that installs it.
 
 ### The readiness audit prompt
 
 Paste everything in the block below into your coding assistant — Claude Code, Cursor, Copilot, or any agent that can search your repository.
 
 ```text
-Audit this Ember app for upgrade readiness from ember-remodal 2.x to 3.0.
-3.0 is a rewrite on the native <dialog> element. The runtime deprecations in
-ember-remodal 2.19 already cover option/API usage the app exercises at
-runtime; YOUR job is the breaks that leave no runtime trace: CSS selectors,
-test selectors, markup assumptions, and version floors. Search the consuming
-application: stylesheets (css/scss/sass/less/styl), templates (hbs/gjs/gts),
-JS/TS, tests, and config. Skip node_modules, dist, vendor, and ember-remodal's
-own library source (addon/, src/). If this checkout is the ember-remodal
-addon itself, audit tests/dummy/ plus tests/acceptance/ only.
+Audit this Ember app for upgrade readiness from ember-remodal 2.x to 3.0. Work
+read-only. Report what needs to change, where, and how to verify the fix.
 
-Hard floors — check these first; if either fails the verdict is NOT READY:
-0a. package.json: ember-source must be >= 5.8.
-0b. Browser floor Chrome/Edge 99, Firefox 98, Safari 15.4 (needs
-    dialog.showModal() and CSS @layer; no polyfill). Check browserslist
-    ("browserslist" in package.json or .browserslistrc) AND Ember CLI
-    config/targets.js (or tests/dummy/config/targets.js). Either listing
-    a browser below the floor, or having no targets/browserslist at all,
-    fails this check.
+Map the app first. Identify each consuming workspace, engine, in-repo addon,
+dummy app, and shared modal wrapper. Follow actual imports, re-exports,
+renamed services, contextual components, option builders and forwarded
+arguments to their call sites. Inspect app-owned app/, src/, addon/, vendor
+overrides, styles, templates (including inline hbs, gjs and gts), JS/TS,
+build config, tests, page objects, snapshots and browser automation. Exclude
+generated output and third-party internals. If reviewing ember-remodal itself,
+treat its demo/dummy apps, consumer fixtures and consumer-facing tests as the
+callers; keep library implementation evidence separate from app findings.
 
-Core checks — for each, report every matching file:line plus the fix
-(do not sample):
-1. Bare single-word class hooks in stylesheets and tests: .window .close
-   .button .open .link .text .outer .inner .title .paragraph .yielded
-   .content .native .confirm .cancel .invisible. Flag ONLY selectors that
-   target ember-remodal markup (compounded with .ember-remodal or .remodal*,
-   or used in tests that interact with the modal) — these tokens are common,
-   so judge context, don't just count grep hits. Skip documentation that
-   merely names the old hooks. Fix: the ember-remodal- prefixed replacements
-   (see "the bare single-word class hooks are retired" in MIGRATION.md).
-   @legacyClassNames={{true}} re-emits the old tokens per-modal as a
-   temporary bridge.
-2. [data-remodal-id] selectors → [data-test-id="modalWindow"] or @dataTestId.
-3. .remodal-overlay → dialog.remodal-wrapper::backdrop (there is no overlay
-   element anymore).
-4. Tests that dismiss the modal by clicking outside/on the overlay: 3.0
-   dismisses only when mousedown AND click both land on the backdrop, so a
-   synthetic click alone may stop working — flag for press+release semantics.
-5. Yielded m.open / m.confirm / m.cancel blocks (any block-param name) whose
-   block contains no focusable control (button, a[href], input, [tabindex]).
-   Flag live invocations only, not comments or code-block / fenced samples.
-   3.0 warns in development; keyboard users can't reach them. Fix: wrap the
-   label in <button type="button">.
-6. Direct er-button usage: imports of ember-remodal/components/er-button and
-   template invocations of ember-remodal/er-button or <ErButton>. The import
-   path moved, modalId= became @destination (an Element, not an id), and
-   action= became @onClick — and nothing fails at build time. Fix: prefer
-   the yielded m.open / m.confirm / m.cancel.
-7. Modals passing confirmButton/cancelButton (as arguments or via
-   service.open options): those buttons are now actually styled
-   (remodal-confirm / remodal-cancel, flat green/red). Flag for a visual
-   check; @confirmButtonClasses / @cancelButtonClasses still apply.
-8. !important overrides targeting .remodal-close::before font-family, or
-   visibility on the modal card: the 3.0 stylesheet ships in @layer
-   ember-remodal and its two !important declarations now beat unlayered
-   !important. Fix: declare your own layer after it —
-   @layer ember-remodal, my-overrides; — and override inside it.
-9. registerWarnHandler filters on
-   "ember-remodal.close-called-on-unitialized-modal" (2.x typo): 3.0 spells
-   it "...-uninitialized-...", so the filter stops matching.
-10. RSVP-specific handling of promises returned by open()/close():
-    "instanceof RSVP.Promise" checks (now false), and .then callbacks that
-    rely on RSVP's autorun to land inside a runloop (native promise
-    callbacks don't; wrap in Ember's runloop yourself if needed).
+Check the production requirements before reporting readiness:
+0a. Resolve ember-source for each app from its manifest, workspace overrides
+    and lockfile. Ember 5.8 is the minimum, and 2.x itself only runs on
+    Ember 3.28 and earlier, so an app still on 2.x normally fails this until
+    its Ember upgrade. Also check @glimmer/component >= 1.1.2, v2 addon
+    build support (ember-auto-import 2 or later in a classic ember-cli
+    build) and any strict-resolver service registry. In typed loose
+    templates, check Glint's template-registry augmentation.
+0b. Resolve production browser targets, including config/targets.js,
+    Browserslist files, shared presets, environment-specific lists and any
+    explicit mobile/WebView support policy. Minimums: Chrome/Edge 99,
+    Firefox 98, Safari/iOS Safari 15.4. Both dialog.showModal() and CSS
+    @layer are required. Use the project's installed resolver for queries
+    like “last 2 versions”. Record the resolved versions. If the supported
+    set cannot be established, say what evidence is missing.
 
-Appendix — the 2.19 runtime warnings cover these, but if the app skipped
-that step, grep for them too: string action names (onOpen="name" etc.),
-hashTracking, service option properties (this.remodal.set('title', ...) /
-.get('title')), reaching modals through the service
-(this.remodal.get('someModalName')), curly {{ember-remodal class="..."}},
-and disableAnimationWhileTesting in config/environment.js.
+Trace each of these through real app uses, even if someone already ran 2.19.
+Warnings fire once per id, can be silenced and only cover paths exercised.
 
-Report format — produce exactly this, then stop:
-# ember-remodal 3.0 readiness report
-Verdict: READY | READY WITH CHANGES | NOT READY
-(NOT READY only for a failed hard floor; READY only with zero findings.)
-| # | Check | Status (clear / needs change) | Findings (file:line) | Fix |
-...one row per check 0a-10...
-Then "Fix order:" — a short ordered list, floors first, then test-breaking
-changes, then cosmetic.
-Then, if any appendix grep hit, "Appendix (runtime-covered, skipped 2.19):"
-followed by file:line entries. Appendix hits never change a NOT READY
-verdict.
-Only report findings you located with file:line evidence; list every match,
-do not sample; mark checks with no findings as clear; do not pad with maybes.
+1. Callbacks and arguments. Inspect direct args, @options/hash, service.open
+   options, spreads and wrappers for string onOpen/onClose/onConfirm/onCancel
+   names. Pass bound functions. A closure action that already produces a
+   function is valid. Check string actions still handled in a route or a
+   classic actions hash; the function has to be reachable from the template.
+   A whitespace-only title, message or button label now counts as absent.
+   Move curly class= to an angle-bracket HTML attribute on the outer span,
+   or use @modalClasses/@modifier for the card. Inspect classic component
+   subclasses, layout overrides and generated element IDs.
+2. Service and state. Find service option aliases, named property reads or
+   writes (dot, brackets, destructuring, Ember get/set/getPath/setProperties),
+   .modal and getState(). Trace the receiver: the component returned by
+   await open()/close() still supports open(), close() and state. Replace
+   service lookups/writes with open(name, opts) or app-owned tracked state.
+   Check conditional rendering, duplicate names, route teardown and default
+   names; calls for an unrendered name reject. Catch the promise, including
+   calls made from a synchronous try block. Check persistent option overrides.
+3. Lifecycle and plugin use. Find hashTracking, #modal links, direct jQuery
+   .remodal(), plugin data, events and data-remodal-* actions/targets. Map
+   real uses to router state, yielded actions, callbacks or awaited service
+   calls. Check old vendor CSS/JS imports, plugin configuration and wormhole
+   destinations. Verify other consumers before suggesting dependency removal.
+4. Promises and callbacks. Flag reliance on RSVP.Promise identity or RSVP
+   runloop scheduling. Plain await/then/catch/finally and RSVP helpers that
+   accept thenables still work. Check reliance on callback this, close reason,
+   event order, synchronous vs async vetoes, and assumptions about a
+   still-open dialog after an await. Trace click-handler errors that app
+   monitoring or tests expect to reach Ember.onerror.
+5. CSS and selectors. Check .window .close .button .open .link .text .outer
+   .inner .title .paragraph .yielded .content .native .confirm .cancel
+   .invisible in modal context, including nested Sass, scoped selectors and
+   strings assembled by page objects. Use the ember-remodal- prefixed hooks;
+   @legacyClassNames is a temporary per-modal bridge. Leave unrelated app
+   classes alone. Check .remodal-bg.remodal-is-* (use html.remodal-is-locked
+   .remodal-bg) and assumptions about the modal being moved to the app root.
+6. DOM and tests. Replace [data-remodal-id] and generated #open-button-*
+   lookups. Distinguish the outer @dataTestId span, the modalWindow card and
+   the modalWrapper dialog. Scope remodalDialog() if several are rendered.
+   Style the overlay via dialog.remodal-wrapper::backdrop; for DOM assertions
+   use the dialog itself. A closed dialog stays in the DOM, so its presence
+   does not prove it is open; check its open property. An outside-dismissal
+   test needs mousedown and click on the backdrop area, outside the card and
+   off the scrollbar. Inspect low-level event helpers before flagging a real
+   browser click.
+7. Trigger controls. Check curly, angle-bracket, dynamic and imported
+   er-button (including EmberRemodal::ErButton), aliases and re-exports.
+   The old components/er-button import moves to
+   components/ember-remodal/er-button or the named ErButton root export.
+   Replace modalId strings with @destination (an Element) and action with
+   @onClick, or use the yielded controls. Keep already-valid direct imports.
+   Follow m.open/m.confirm/m.cancel for any block-param name into child
+   components. Verify an enabled, keyboard-operable control and visible label.
+8. Accessibility. Check titled, block-only and frameless dialogs for an
+   accessible name. @ariaLabelledBy must resolve to text; ordinary aria-*
+   splattributes land on the outer span. Where Escape is disabled, find the
+   actual keyboard exit before suggesting @hasCustomKeyboardExit. Check
+   focus restoration, callers expecting one modal to replace another,
+   stacked dialogs, native form dismissal and programmatic opens. Flag
+   snapshots depending on generated IDs or exact attributes.
+9. Styling. Review built-in confirm/cancel button contrast, hover and focus
+   after theme classes are applied, including options passed by the service.
+   Check custom backdrop selectors and reduced-motion assumptions. For
+   conflicting !important close-glyph font or frameless visibility overrides,
+   important declarations in the earliest declared layer win. Preserve a
+   visible, usable dialog. Ordinary unlayered styles can override normal
+   addon declarations without !important. Inspect broad element resets only
+   where their computed styles can change the dialog, buttons or headings.
+   If the app's own CSS uses @layer, check where ember-remodal falls in the
+   layer order.
+10. Testing and diagnostics. Check disableAnimationWhileTesting against the
+    app's resolver, custom timeouts, synchronous focus/visibility assertions
+    and leaked scroll locks. setupRemodal(hooks, { disableAnimation: true })
+    works in either resolver. Update filters for the old warning id ending
+    in close-called-on-unitialized-modal to use “uninitialized”. Distinguish
+    these Ember warnings from the 2.19 console.warn deprecations. Synthetic
+    keydown events don't trigger the native cancel event. Use a real Escape
+    key in a browser test or dispatch a cancelable cancel event in Ember.
+
+Produce an ember-remodal 3.0 readiness report. List the apps, files/paths and
+tools actually examined, commands run, and any inaccessible areas. For each
+check give a status (clear, change, verify, or not applicable), all distinct
+file:line matches, the consequence, and a concrete fix or verification. Group
+repeated uses of a wrapper and list its affected callers. Separate confirmed
+breaks from visual checks and dynamic paths requiring a human or browser.
+Don't report example text, unrelated framework classes, or valid new APIs as
+defects. Never infer a clean result from an unsearched directory.
+
+Give one verdict per app: NOT READY for an unmet Ember or browser floor;
+READY WITH CHANGES for confirmed migration work; READY only when all required
+checks are evidenced and clear. Items that only need a visual or browser
+check after the upgrade do not block READY; list them as the post-upgrade
+checklist. If a required check is unresolved, withhold READY and state
+exactly what would settle it. Report code findings even when today's Ember
+version is below the floor. Separate fixes that are safe on 2.x from changes
+to make with 3.0. End with fix order and a short app-specific smoke test
+covering open, confirm, cancel, Escape, backdrop and reopening from a second
+caller where relevant. Distinguish tests you ran from tests you recommend.
+
+The migration guide explains each change and its fix:
+https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md
 ```
 
 - [The two-step upgrade path](#the-two-step-upgrade-path)
@@ -136,8 +212,9 @@ do not sample; mark checks with no findings as clear; do not pad with maybes.
 
 ## Requirements
 
-- **Ember >= 5.8.** 3.x works in any Embroider/Vite app, and in classic builds
-  via `@embroider/compat`. Older Ember versions must stay on 2.x. The floor is
+- **Ember >= 5.8.** Use a build that consumes v2 addons. On a classic v1
+  build, the addon's compatibility shim needs `ember-auto-import` 2 in the
+  consuming parent. Older Ember versions must stay on 2.x. The floor is
   exercised in CI across 5.8, 5.12, 6.4, 6.12, latest, beta and alpha, plus a
   scenario that pins the `@glimmer/component >= 1.1.2` floor against 5.8.
 - **The browser floor is Chrome/Edge 99, Firefox 98, Safari 15.4** — the addon
@@ -146,20 +223,32 @@ do not sample; mark checks with no findings as clear; do not pad with maybes.
   floor: a jQuery-driven `<div>` ran anywhere jQuery did.
 - **jQuery and the `remodal` library are no longer used or installed.** If
   nothing else in your app needs jQuery, you can remove it.
-- **`ember-wormhole` is no longer a dependency.** The yielded `m.open` trigger
-  is portaled with Ember's built-in `{{in-element}}`.
-- **`@glimmer/component` is now a peer dependency** (`>= 1.1.2`). Every app with
-  `ember-source` already has it; only unusual installs (a strict package manager
-  with no hoisting and no direct `@glimmer/component` entry) need to add it.
+- **Yielded triggers no longer need the host to supply `ember-wormhole`.**
+  Version 3 uses Ember's built-in `{{in-element}}`. Remove the app's wormhole
+  dependency only after checking its other templates and addons.
+- **`@glimmer/component` is a peer dependency** (`>= 1.1.2`). Check the
+  version the consuming app resolves, and declare the peer directly if your
+  package manager requires it.
 
 ## Install
 
-3.0 is published under the `beta` dist-tag while it is in beta, so
-`ember-remodal@latest` still resolves to 2.18.1:
+3.0 is in beta. It is published under the `beta` dist-tag, and `latest` stays
+on the 2.x line. `npm view ember-remodal dist-tags` shows what is available:
+step 1 needs 2.19.0 under `latest`, and the install below needs a `beta` entry.
+The audit prompt only reads your code, so you can run it before either one is
+published.
 
 ```sh
 pnpm add ember-remodal@beta
 ```
+
+In a strict template, import `EmberRemodal` from `ember-remodal`. Apps using
+`ember-strict-application-resolver` also need a `'./services/remodal'` entry
+in their application module map pointing to the default export of
+`ember-remodal/services/remodal`. The classic resolver discovers the service
+from the addon's app re-export. In a loose-template Glint app, extend the
+template registry with the default **type** from `ember-remodal/template-registry`.
+The component imports its own theme.
 
 ## Breaking changes
 
@@ -185,6 +274,12 @@ adds a fifth, `onBeforeOpen`):
 
 `@onClose` now also receives the close reason — `'confirmation'`,
 `'cancellation'`, or `undefined` when the modal was closed some other way.
+If a callback uses `this`, pass an `@action` method or an arrow function
+bound to its owner. Existing closure actions that already supply a function
+can stay. If the old string bubbled to a route or lived in an `actions` hash,
+expose the function on the template's owner or pass it down from its caller.
+For `@onBeforeOpen`, only a synchronous `false` vetoes the open.
+Finish any asynchronous permission check before calling `open()`.
 
 ### RSVP promises → native promises
 
@@ -204,6 +299,13 @@ ones. The awaiting/`.then()` shape is unchanged, but:
   tracked state or scheduled work often happened to land inside a runloop.
   Native promise callbacks do not. If a callback of yours relies on that, wrap it
   yourself.
+- Callback errors take new routes. If a callback throws while `open()` or
+  `close()` is running, the promise you were given rejects. If it throws
+  during a click or an Escape press, the error goes to `console.error`,
+  because a DOM event has no caller to reject. A callback that returns a
+  rejected promise is logged the same way, and the transition does not wait
+  for it. Check tests and error reporting that expected these to reach
+  `Ember.onerror` or a window error handler.
 
 ### `hashTracking` removed
 
@@ -299,6 +401,11 @@ try {
 Any `try`/`catch` you wrote around a synchronous throw needs to become a
 `.catch()` or an `await` inside `try`.
 
+Render the service-driven modal with `@forService={{true}}` and a stable
+`@name` before its caller runs. If a route and the application template
+register the same name, 3.0 warns in development and uses the newest instance.
+Destroying that instance exposes the earlier one again.
+
 ### `{{ember-remodal class="…"}}` no longer merges `class`
 
 2.x was a classic `Component` with `tagName: 'span'`, so `class="x"` in a curly
@@ -333,8 +440,8 @@ The deep import path:
 The loose-mode template name is unchanged (`ember-remodal/er-button`), and
 `ErButton` is also re-exported from the package root.
 
-**Both arguments were renamed, and nothing tells you at build time.** 2.x took
-`modalId=`
+**Both arguments were renamed.** Typed templates can catch the old arguments
+when the component signature is available. The 2.x component took `modalId=`
 (an `elementId` string, from which it derived a `#open-button-<id>` wormhole
 destination) and `action=` (a `sendAction` string or closure action). 3.0 takes
 `@destination` — an `Element`, not an id string — and `@onClick`:
@@ -353,7 +460,7 @@ destination) and `action=` (a `sendAction` string or closure action). 3.0 takes
 
 Because the loose-mode name still resolves, `{{ember-remodal/er-button
 modalId=… action=…}}` keeps compiling and keeps rendering its block. Nothing
-warns at build time; the failure is at runtime, and in two pieces. With no
+in an untyped template checks those arguments. With no
 `@destination` the block renders **in place** instead of being portaled, which
 for an open trigger inside a modal means the trigger is inside the closed
 `<dialog>` and invisible. And with no `@onClick`, clicking it throws a
@@ -376,9 +483,10 @@ move to `[data-test-id="modalWindow"]`, or to `@dataTestId` on the component.
 ### The overlay is `::backdrop`, not `.remodal-overlay`
 
 CSS targeting `.remodal-overlay` should move to
-`dialog.remodal-wrapper::backdrop`. Note that `::backdrop` cannot be targeted by
-a class the component puts on the card, which is why the theme's colours are
-exposed as custom properties — see [Theme changes](#theme-changes).
+`dialog.remodal-wrapper::backdrop`. For a single theme, pass
+`@modifier="midnight"` and style `dialog.remodal-wrapper.midnight::backdrop`
+directly. `@modalClasses` applies to the card. A test that used to query the
+overlay element should assert on the dialog's native `open` property.
 
 ### Confirm and cancel buttons are styled now
 
@@ -399,6 +507,36 @@ modal, because the `click` dispatches on the common ancestor.
 
 ### Under-the-hood differences that may affect edge cases
 
+- **Direct users of the jQuery plugin.** The classic build supplied the
+  plugin, its styles and its delegated event handlers. Look for
+  `$(...).remodal()`, `$.remodal.lookup`, `window.REMODAL_GLOBALS` and
+  imports of `vendor/remodal/dist/*`. Move per-dialog configuration into
+  arguments or the options passed to the service. A `data-remodal-target`
+  trigger needs a yielded open control or a service call. Wire buttons with
+  `data-remodal-action` to the corresponding confirm, cancel or close action.
+  Use `@onOpen` / `@onClose` for completed transitions and `@onConfirm` /
+  `@onCancel` for choices in place of jQuery listeners for `opened`,
+  `closed`, `confirmation` or `cancellation`. Check any `opening` or
+  `closing` listener separately if its timing matters.
+- **Placement.** The old plugin moved the card into a wrapper at the app root.
+  The native dialog stays where its component renders, even while displayed
+  in the top layer. It inherits text styles from that spot, and it cannot
+  display inside an ancestor that is `display: none`. Replace selectors that
+  assume a direct child of the root or an `#open-button-<elementId>` wormhole
+  target. Use the yielded open component, or provide an element you own as the
+  direct button's destination.
+- **Blank labels.** A whitespace-only title, message or button label now counts
+  as absent: `@title=" "` renders no heading and `@confirmButton=" "` renders
+  no button. 2.x rendered the element with nothing in it. `null`, `false` and
+  other falsy values still mean absent, and numbers and `htmlSafe` values
+  still render as they did.
+- **Multiple dialogs.** Opening B while A is open leaves A underneath. If the
+  flow should replace A, await its close before opening B. If A should stay
+  open, scope focus and visibility assertions to the active dialog.
+- **Classic subclasses.** If your app extended the addon's classic component
+  with `.extend()`, replaced its layout, or used `elementId` to wire up
+  controls, wrap the Glimmer component and pass arguments and block content.
+  Use an explicit HTML `id` on the outer element for app-owned selectors.
 - The wrapper element _is_ the `<dialog>`. It keeps the `remodal-wrapper` class
   the jQuery library used to add at runtime, and gains
   `data-test-id="modalWrapper"`.
@@ -483,11 +621,12 @@ This was equally true in 2.x; it was simply never diagnosed.
 
 ### The rendered markup gained naming attributes
 
-If you snapshot the modal's markup, expect: a generated `id` on the `<h2>`, an
-`aria-labelledby` (or `aria-label`) on the `<dialog>`, and an `aria-label` plus
-`title` on the close button. Exactly one naming attribute is ever emitted, in
-accname's own precedence order — `@ariaLabelledBy` beats `@ariaLabel` beats
-`@title`.
+If you snapshot the modal's markup, expect a generated `id` on its built-in
+heading. The dialog uses `@ariaLabelledBy` first, then `@ariaLabel`, then
+the built-in heading from `@title`. With none of these, it has no naming
+attribute. HTML attributes on `<EmberRemodal>` land on the outer span.
+The close button already has an English `aria-label` and tooltip in 2.18.1
+and 2.19. Version 3 makes that label configurable.
 
 Three new options take part: `@ariaLabel` (a name for a modal with no visible
 `@title`), `@ariaLabelledBy` (the id of your own on-screen markup, so a
@@ -530,8 +669,7 @@ of this rewrite namespaced only `invisible`, after Bootstrap's
 `visibility: hidden !important` was found rendering a fully hidden modal that
 still held the top layer and trapped focus. 3.0 finishes the job.
 
-Each has an `ember-remodal-`-prefixed replacement, matching the
-`ember-remodal-invisible` hook 2.x users may already have seen:
+Each has an `ember-remodal-`-prefixed replacement in 3.0:
 
 | 2.x compound hook                | 3.0 replacement                                              |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -575,6 +713,12 @@ layered author CSS regardless of specificity **or** source order, so the
 override promise the 3.0 docs make is now stronger than the custom properties
 alone could make it: `.remodal { padding: 0 }` in your stylesheet wins outright,
 and the guarantee covers geometry and layout rather than only colour.
+This also applies to global resets. Check an open dialog's computed styles
+if your app styles all `dialog` or `button` elements. If your own CSS uses
+layers, the later layer wins among layered rules, and the first `@layer`
+statement the browser reads sets the order. Name `ember-remodal` in that
+statement, after a reset layer that should not restyle the modal and before
+the layers that should override it.
 
 Two consequences, recorded as deliberate deviations ten and eleven:
 
@@ -585,14 +729,15 @@ Two consequences, recorded as deliberate deviations ten and eleven:
    overridden by a plain `!important` of yours. For the `visibility` one that is
    the point: it exists to survive Bootstrap's
    `.invisible { visibility: hidden !important }`. If you need to win either,
-   declare your own `@layer` after `ember-remodal`:
+   establish the layer order **before either layer is first used**. Put the
+   override in the earlier layer and mark the declaration important:
 
    ```css
-   @layer ember-remodal, my-overrides;
+   @layer my-overrides, ember-remodal;
 
    @layer my-overrides {
      .remodal-close::before {
-       font-family: system-ui;
+       font-family: system-ui !important;
      }
    }
    ```
@@ -699,6 +844,14 @@ The open/close animations are wrapped in `@ember/test-waiters`, so
 `await click(…)` and `await settled()` already wait for them. Most suites can
 drop their manual waits.
 
+For Escape, an end-to-end browser test can press the key. A synthetic
+`keydown` in an Ember test does not invoke the browser's default action.
+Exercise the addon's handler with
+`remodalDialog().dispatchEvent(new Event('cancel', { cancelable: true }))`,
+then `await settled()`. Use a real keypress to verify browser focus and
+force-close behavior. A closed dialog stays in the DOM, so assert on
+`remodalDialog().open` to distinguish its open and closed states.
+
 ### Selector updates in tests
 
 - Any bare single-word class selector — `.window`, `.close`, `.button`,
@@ -729,7 +882,9 @@ drop their manual waits.
   default name (`'ember-remodal'`), and the same persistent option overrides,
   merged cumulatively across calls exactly like 2.x's `setProperties`.
 - **Option precedence**: `@options` wins over individual arguments, and
-  `service.open()` overrides win over both — the order 2.x resolved options in.
+  `service.open()` overrides win over both. Classic 2.x copied the options
+  hash onto the component after insertion. Version 3 reads current arguments
+  and `@options` on render, with a non-null service override taking precedence.
   The five callbacks now take part in that resolution too, so
   `@options={{hash onConfirm=this.save}}` and `service.open('x', { onClose })`
   work again.
