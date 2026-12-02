@@ -10,16 +10,16 @@ importers:
     dependencies:
       '@ember/test-waiters':
         specifier: ^4.1.1
-        version: 4.1.2(supports-color@8.1.1)
+        version: 4.1.2
       '@embroider/addon-shim':
-        specifier: ^1.8.9
-        version: 1.10.3(supports-color@8.1.1)
+        specifier: ^1.11.0
+        version: 1.11.0
       decorator-transforms:
         specifier: ^2.2.2
         version: 2.4.0(@babel/core@7.29.7(supports-color@8.1.1))
       ember-modifier:
         specifier: ^4.2.0
-        version: 4.3.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 4.3.0(@babel/core@7.29.7(supports-color@8.1.1))
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -44,7 +44,7 @@ importers:
         version: 2.0.0
       '@ember/test-helpers':
         specifier: ^5.2.1
-        version: 5.8.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 5.8.1(@babel/core@7.29.7(supports-color@8.1.1))
       '@embroider/addon-dev':
         specifier: ^8.1.0
         version: 8.3.1(@glint/template@1.7.8)(rollup@4.62.2)(supports-color@8.1.1)
@@ -68,16 +68,16 @@ importers:
         version: 9.39.5
       '@glimmer/component':
         specifier: ^2.0.0
-        version: 2.1.1(supports-color@8.1.1)
+        version: 2.1.1
       '@glint/ember-tsc':
         specifier: ^1.0.3
-        version: 1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.3)
+        version: 1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.3)
       '@glint/template':
         specifier: ^1.6.1
         version: 1.7.8
       '@glint/tsserver-plugin':
         specifier: ^2.0.0
-        version: 2.5.18(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 2.5.18(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)
       '@rollup/plugin-babel':
         specifier: ^6.0.4
         version: 6.1.0(@babel/core@7.29.7(supports-color@8.1.1))(rollup@4.62.2)(supports-color@8.1.1)
@@ -92,16 +92,16 @@ importers:
         version: 9.2.5
       ember-page-title:
         specifier: ^9.0.3
-        version: 9.0.3(supports-color@8.1.1)
+        version: 9.0.3
       ember-qunit:
         specifier: ^9.0.2
-        version: 9.1.0(@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(qunit@2.26.0)(supports-color@8.1.1)
+        version: 9.1.0(@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1)))(qunit@2.26.0)
       ember-source:
         specifier: ^6.7.0
-        version: 6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1)
+        version: 6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1)
       ember-strict-application-resolver:
         specifier: ^0.1.0
-        version: 0.1.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 0.1.1(@babel/core@7.29.7(supports-color@8.1.1))
       ember-template-lint:
         specifier: ^7.9.0
         version: 7.9.3
@@ -794,8 +794,8 @@ packages:
       rollup:
         optional: true
 
-  '@embroider/addon-shim@1.10.3':
-    resolution: {integrity: sha512-GYbaiC1v9inbiwVg5s+Sd14Jc66NYxg23mEOocgWAZFCtOfhMnRLaLAA6SytW76myVVYImGHX5PFK4PVuH2yng==}
+  '@embroider/addon-shim@1.11.0':
+    resolution: {integrity: sha512-vXjhIOtvrns9IBFlgEN1imSeXtuVIlLypaDexu7xzsvB4Ef6yruhH33DNd9OmO0nXIB4SbwdkIwEsLYnhrujqA==}
     engines: {node: 12.* || 14.* || >= 16}
 
   '@embroider/compat@4.1.21':
@@ -1983,9 +1983,6 @@ packages:
   commander@7.2.0:
     resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
     engines: {node: '>= 10'}
-
-  common-ancestor-path@1.0.1:
-    resolution: {integrity: sha512-L3sHRo1pXXEqX8VU28kfgUY+YGsk09hPqZiZmLacNib6XNTCM8ubYeT7ryXQw8asB1sKgcU5lkB7ONug08aB8w==}
 
   compressible@2.0.18:
     resolution: {integrity: sha512-AF3r7P5dWxL8MxyITRMlORQNaOA2IkAFaTr4k7BUumjPtRpGDTZpl0Pb1XCO6JeDCBdp126Cgs9sMxqSjgYyRg==}
@@ -5790,22 +5787,19 @@ snapshots:
 
   '@ember/library-tsconfig@2.0.0': {}
 
-  '@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1))':
     dependencies:
-      '@ember/test-waiters': 4.1.2(supports-color@8.1.1)
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.11.0
       '@simple-dom/interface': 1.4.0
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@8.1.1))
       dom-element-descriptors: 0.5.1
     transitivePeerDependencies:
       - '@babel/core'
-      - supports-color
 
-  '@ember/test-waiters@4.1.2(supports-color@8.1.1)':
+  '@ember/test-waiters@4.1.2':
     dependencies:
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - supports-color
+      '@embroider/addon-shim': 1.11.0
 
   '@embroider/addon-dev@8.3.1(@glint/template@1.7.8)(rollup@4.62.2)(supports-color@8.1.1)':
     dependencies:
@@ -5828,14 +5822,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@embroider/addon-shim@1.10.3(supports-color@8.1.1)':
-    dependencies:
-      '@embroider/shared-internals': 3.1.1(supports-color@8.1.1)
-      broccoli-funnel: 3.0.8(supports-color@8.1.1)
-      common-ancestor-path: 1.0.1
-      semver: 7.8.5
-    transitivePeerDependencies:
-      - supports-color
+  '@embroider/addon-shim@1.11.0': {}
 
   '@embroider/compat@4.1.21(@embroider/core@4.6.2(@glint/template@1.7.8)(supports-color@8.1.1))(@glint/template@1.7.8)(supports-color@8.1.1)':
     dependencies:
@@ -6117,12 +6104,10 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@glimmer/component@2.1.1(supports-color@8.1.1)':
+  '@glimmer/component@2.1.1':
     dependencies:
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@embroider/addon-shim': 1.11.0
       '@glimmer/env': 0.1.7
-    transitivePeerDependencies:
-      - supports-color
 
   '@glimmer/env@0.1.7': {}
 
@@ -6147,7 +6132,7 @@ snapshots:
     dependencies:
       '@glimmer/interfaces': 0.94.6
 
-  '@glint/ember-tsc@1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.3)':
+  '@glint/ember-tsc@1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.8.3)':
     dependencies:
       '@glimmer/syntax': 0.95.0
       '@glint/template': 1.7.8
@@ -6167,11 +6152,11 @@ snapshots:
       vscode-languageserver-textdocument: 1.0.12
       vscode-uri: 3.1.0
     optionalDependencies:
-      ember-source: 6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1)
+      ember-source: 6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/ember-tsc@1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)':
+  '@glint/ember-tsc@1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@glimmer/syntax': 0.95.0
       '@glint/template': 1.7.8
@@ -6191,15 +6176,15 @@ snapshots:
       vscode-languageserver-textdocument: 1.0.12
       vscode-uri: 3.1.0
     optionalDependencies:
-      ember-source: 6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1)
+      ember-source: 6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
   '@glint/template@1.7.8': {}
 
-  '@glint/tsserver-plugin@2.5.18(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@glint/tsserver-plugin@2.5.18(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      '@glint/ember-tsc': 1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      '@glint/ember-tsc': 1.8.12(ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
       '@volar/language-core': 2.4.28
       '@volar/typescript': 2.4.28(typescript@5.9.3)
       jiti: 2.6.1
@@ -7268,8 +7253,6 @@ snapshots:
 
   commander@7.2.0: {}
 
-  common-ancestor-path@1.0.1: {}
-
   compressible@2.0.18:
     dependencies:
       mime-db: 1.54.0
@@ -7561,29 +7544,24 @@ snapshots:
       - eslint
       - typescript
 
-  ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1):
+  ember-modifier@4.3.0(@babel/core@7.29.7(supports-color@8.1.1)):
     dependencies:
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@embroider/addon-shim': 1.11.0
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@8.1.1))
     transitivePeerDependencies:
       - '@babel/core'
-      - supports-color
 
-  ember-page-title@9.0.3(supports-color@8.1.1):
+  ember-page-title@9.0.3:
     dependencies:
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@embroider/addon-shim': 1.11.0
       '@simple-dom/document': 1.4.0
-    transitivePeerDependencies:
-      - supports-color
 
-  ember-qunit@9.1.0(@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(qunit@2.26.0)(supports-color@8.1.1):
+  ember-qunit@9.1.0(@ember/test-helpers@5.8.1(@babel/core@7.29.7(supports-color@8.1.1)))(qunit@2.26.0):
     dependencies:
-      '@ember/test-helpers': 5.8.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@ember/test-helpers': 5.8.1(@babel/core@7.29.7(supports-color@8.1.1))
+      '@embroider/addon-shim': 1.11.0
       qunit: 2.26.0
       qunit-theme-ember: 1.0.0
-    transitivePeerDependencies:
-      - supports-color
 
   ember-rfc176-data@0.3.18: {}
 
@@ -7595,12 +7573,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-source@6.12.0(@glimmer/component@2.1.1(supports-color@8.1.1))(rsvp@4.8.5)(supports-color@8.1.1):
+  ember-source@6.12.0(@glimmer/component@2.1.1)(rsvp@4.8.5)(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       '@ember/edition-utils': 1.2.0
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
-      '@glimmer/component': 2.1.1(supports-color@8.1.1)
+      '@embroider/addon-shim': 1.11.0
+      '@glimmer/component': 2.1.1
       '@simple-dom/interface': 1.4.0
       backburner.js: 2.8.0
       broccoli-file-creator: 2.1.1
@@ -7626,13 +7604,12 @@ snapshots:
       - rsvp
       - supports-color
 
-  ember-strict-application-resolver@0.1.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1):
+  ember-strict-application-resolver@0.1.1(@babel/core@7.29.7(supports-color@8.1.1)):
     dependencies:
-      '@embroider/addon-shim': 1.10.3(supports-color@8.1.1)
+      '@embroider/addon-shim': 1.11.0
       decorator-transforms: 2.4.0(@babel/core@7.29.7(supports-color@8.1.1))
     transitivePeerDependencies:
       - '@babel/core'
-      - supports-color
 
   ember-template-lint@7.9.3:
     dependencies:
