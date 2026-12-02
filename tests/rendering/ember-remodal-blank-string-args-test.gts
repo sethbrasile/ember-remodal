@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
+import { htmlSafe } from '@ember/template';
 import EmberRemodal from '#src/components/ember-remodal.gts';
 import componentSource from '../../src/components/ember-remodal.gts?raw';
 import { dialog } from '../helpers/remodal-test-helpers.ts';
@@ -309,6 +310,89 @@ module('Rendering | ember-remodal | blank string arguments', function (hooks) {
       testCase.present(assert, testCase.sample);
     });
   }
+
+  // --- values that are not strings at all -----------------------------------
+  //
+  // The signature says `string`, but a loose template or an untyped caller can
+  // pass anything, and 2.x only ever tested these arguments for truthiness:
+  // `@title={{this.model.title}}` with a null attribute rendered no heading.
+  // Trimming such a value threw a TypeError out of the render instead.
+
+  for (const testCase of CASES) {
+    test(`@${testCase.arg}={{false}} is treated as absent`, async function (assert) {
+      const options: EmberRemodalOptions = {
+        ...testCase.base,
+        [testCase.arg]: false,
+      };
+      await render(<template><EmberRemodal @options={{options}} /></template>);
+
+      testCase.absent(assert);
+    });
+  }
+
+  test('null label arguments are treated as absent', async function (assert) {
+    // Passed directly: `opt()` resolves with `??`, so a null inside @options
+    // or a service override never reaches the label getters.
+    const nothing = null as unknown as string;
+    await render(
+      <template>
+        <EmberRemodal
+          @title={{nothing}}
+          @text={{nothing}}
+          @ariaLabel={{nothing}}
+          @ariaLabelledBy={{nothing}}
+          @closeButtonLabel={{nothing}}
+          @confirmButton={{nothing}}
+          @cancelButton={{nothing}}
+          @openButton={{nothing}}
+          @openLink={{nothing}}
+          @linkButton={{nothing}}
+        />
+      </template>,
+    );
+
+    assert.dom('[data-test-id="title"]').doesNotExist();
+    assert.dom('[data-test-id="text"]').doesNotExist();
+    assert.dom('[data-test-id="confirmButton"]').doesNotExist();
+    assert.dom('[data-test-id="cancelButton"]').doesNotExist();
+    assert.dom('[data-test-id="openButton"]').doesNotExist();
+    assert.dom('[data-test-id="openLink"]').doesNotExist();
+    assert.dom('[data-test-id="linkButton"]').doesNotExist();
+    assert
+      .dom('[data-test-id="modalWrapper"]')
+      .doesNotHaveAttribute('aria-label')
+      .doesNotHaveAttribute('aria-labelledby');
+    assert
+      .dom('[data-test-id="nativeClose"]')
+      .hasAttribute('aria-label', 'Close Modal');
+  });
+
+  test('a numeric label renders as text', async function (assert) {
+    const count = 7 as unknown as string;
+    await render(
+      <template>
+        <EmberRemodal @title={{count}} @confirmButton={{count}} />
+      </template>,
+    );
+
+    assert.dom('[data-test-id="title"]').hasText('7');
+    assert.dom('[data-test-id="confirmButton"]').hasText('7');
+  });
+
+  test('an htmlSafe label renders its markup', async function (assert) {
+    const title = htmlSafe('Delete <em>everything</em>?') as unknown as string;
+    await render(<template><EmberRemodal @title={{title}} /></template>);
+
+    assert.dom('[data-test-id="title"] em').hasText('everything');
+    assert.dom('[data-test-id="modalWrapper"]').hasAttribute('aria-labelledby');
+  });
+
+  test('a blank htmlSafe label is treated as absent', async function (assert) {
+    const title = htmlSafe('   ') as unknown as string;
+    await render(<template><EmberRemodal @title={{title}} /></template>);
+
+    assert.dom('[data-test-id="title"]').doesNotExist();
+  });
 
   // --- the trigger chain is an if/else-if, so blanks must fall through -------
 

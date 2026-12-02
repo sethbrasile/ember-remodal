@@ -277,8 +277,19 @@ function releaseScrollLock(holder: object): void {
 //
 // The class is a real one: it surfaced on @title, then on @cancelButton /
 // @confirmButton, then on the open triggers, once per review round.
+//
+// The declared type is `string`, but a loose template or an untyped caller can
+// pass anything, and 2.x only ever tested these arguments for truthiness:
+// `@title={{this.model.title}}` with a null attribute rendered no heading. So a
+// falsy value is absent, and anything else is judged on its string form and
+// handed back unchanged — a number renders as text and an htmlSafe value keeps
+// its markup, as both did in 2.x. Calling `.trim()` on the raw value threw a
+// TypeError out of the render for every one of those.
 function presentString(value: string | undefined): string | undefined {
-  return value !== undefined && value.trim() !== '' ? value : undefined;
+  if (!value) {
+    return undefined;
+  }
+  return String(value).trim() !== '' ? value : undefined;
 }
 
 // One way a modal can be dismissed. `keyboard` is what the WCAG 2.1.2 gate
