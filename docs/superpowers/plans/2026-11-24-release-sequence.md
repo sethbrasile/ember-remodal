@@ -43,10 +43,10 @@ Seth agreed on December 2 to ship the 3.x public contract in 3.0.0-beta.1. Befor
 | er-9jj.2 | Design the 3.x public contract: component members, what the service returns, which import paths are public | M | High | In design with Seth |
 | er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | After .2 |
 | er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | After .2 |
-| er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | In progress |
-| er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Checking upstream fixes |
+| er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Complete on `pending/3.0-final` at `e83f93e`. 260 browser tests passed |
+| er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Shim update at `1028bc8` clears all three production advisories. Recheck after approved integration and obtain approval for residual dev-only dismissals |
 | er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Once Seth names an app |
-| er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Drafting. Seth approves before stable, posting follows stable |
+| er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Ten individual dispositions and proposed comments on the bead. Seth approves before stable, posting follows stable |
 | er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | After .3, .4 and .5, with Seth's approval |
 | er-9jj.10 | Release 3.0.0 on `latest` | M | Medium | When the criteria from .1 are met, with Seth's approval |
 
