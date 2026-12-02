@@ -10,7 +10,13 @@ The native-dialog rewrite merged into `master` in PR #59. Draft PR #54 proposes 
 
 The 2.19.0 candidate on `2.x` is `2deada0`. All three addon suites passed 142/142, four independent hosts tested the CI tarball, and each of the ten warning removals failed a relevant test. CI artifact `15549838721` holds the 20-file tarball with SHA-256 `998b412141920b6898f27a7c5dd298e5a529cf05c3bb49b2fb839c4666023627`. The ten-row table is on er-f0t.5 and in the commit. [Compatibility run](https://github.com/sethbrasile/ember-remodal/actions/runs/46768661909)
 
-The demo corrections landed on `pending/release-prep` at `e13a631`. For the final modern candidate, use the tested SHA and package evidence on er-f0t.8. The next outward step is Seth’s approval for Pages configuration and master integration. Confirm the homepage and a direct deep link before requesting the paired npm release window. Grouping 3 remains on er-1u2.
+Pages is live from `master` at `6491233`, switched to the Actions source. All 13 master CI jobs passed in run 46790602126, and the homepage, a direct migration deep link and the ten warning anchors were checked on the public site.
+
+`pending/release-prep` is ahead of `master`. Its last package-affecting commit is `8c0200f`; later commits on the branch only update this plan. A Fable review of the live migration guide found that a non-string label argument (`null`, `false`, a number, an `htmlSafe` value) threw a TypeError during render in 3.0. `7174208` fixes that with 14 regression tests, and `8c0200f` revises the guide and the readiness prompt. Lint, 251/251 browser tests, the packed-package check and the demo build passed locally at `8c0200f`.
+
+The fix changes the beta package, so the earlier candidate (`ee745e00…`, from `297a31f`) is superseded. The current 39-file candidate was packed with `npm pack` from a clean tree at `8c0200f`. Its SHA-256 is `8eb22b8949450c861975f422a2c6be97b81db5bafbbea5deb276762df1afc4ac`, and the copy is in `.agents/qc/release-candidates-2026-12-01-8c0200f/`. Against the earlier candidate, only the component source, its built file, its declaration map and the README differ. The 2.19.0 candidate is unchanged.
+
+The next outward step is Seth’s approval to fast-forward `master` to the tip of `pending/release-prep`, which redeploys Pages and reruns hosted CI. The paired npm release window follows a green master run and a check of the live guide. Grouping 3 remains on er-1u2.
 
 ## Release map
 
