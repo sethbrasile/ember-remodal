@@ -26,6 +26,27 @@ Seth approved the fast-forward, and `master` moved to `475e434`. All 13 CI jobs 
 
 Seth approved the GitHub Releases on December 1, and both are published: 2.19.0 marked latest and 3.0.0-beta.0 marked pre-release. What remains is Grouping 3, on er-1u2.
 
+**Grouping 3 is done, and this plan is complete.** The demo parity commits reached `master` at `0863f87`, and CI, Push dist and Deploy demo passed (runs 46814901686, 46814901707 and 46814901714). er-1u2 is closed, so every bead in the release map below is closed. `pending/release-prep` has nothing left that `master` lacks.
+
+## After this plan: 3.0.0 final
+
+Recorded December 2. Nothing in this plan or the upgrade design says what takes 3.0 out of beta. Epic er-9jj holds that work. The recommended route is one more beta carrying the API-surface changes, then 3.0.0 on `latest`.
+
+| Bead | Work | Size | Effort | Starts |
+| --- | --- | --- | --- | --- |
+| er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Now |
+| er-9jj.2 | Design the 3.x public contract: component members, what the service returns, which import paths are public | M | High | Now, with Seth |
+| er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | After .2 |
+| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | After .2 |
+| er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Now |
+| er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Now |
+| er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Once Seth names an app |
+| er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Now; Seth approves before anything is posted |
+| er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | After .3, .4 and .5, with Seth's approval |
+| er-9jj.10 | Release 3.0.0 on `latest` | M | Medium | When the criteria from .1 are met, with Seth's approval |
+
+The surface work (.2 to .4) is the gate. `RemodalService.open()` returns the component, so each of its roughly 50 non-private members becomes a semver commitment at 3.0.0, and the `"./*"` export keeps the three `*ForTesting` seams importable. After stable, none of that can be removed without a 4.0. Each bead carries its evidence and a recommendation. The remaining low-severity rows in `.agents/qc/tech-debt.md` are left out on purpose.
+
 ## Release map
 
 | Bead | Work | When it can start |
