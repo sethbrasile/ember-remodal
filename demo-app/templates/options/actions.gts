@@ -59,14 +59,14 @@ const ROWS: OptionRow[] = [
 
   <DemoExample
     @title="Every hook, and a veto"
-    @description="onBeforeOpen returning false stops the modal from opening at all."
+    @description="To require a selection before opening a dialog, return false from @onBeforeOpen when the selection is empty. Check “Veto opening” to try that path and watch which callbacks fire."
     @component={{ActionHooks}}
     @source={{actionHooksSrc}}
   />
 
   <DemoExample
     @title="Close reasons"
-    @description="Confirm → confirmation. Cancel → cancellation. Escape, backdrop, ✕, and service.close() → undefined."
+    @description="In @onClose, check the reason to tell whether someone chose Confirm or Cancel. Those buttons give you confirmation and cancellation. Escape, a backdrop click, the close button and service.close() leave the reason undefined."
     @component={{CloseReasons}}
     @source={{closeReasonsSrc}}
   />

@@ -20,6 +20,7 @@ import heroModalSrc from '../examples/getting-started/hero-modal.gts?highlight';
 
   <DemoExample
     @title="Try it"
+    @description="Give someone a chance to review a photo before confirming a choice. The photo, caption and action buttons share one dialog."
     @component={{HeroModal}}
     @source={{heroModalSrc}}
   />

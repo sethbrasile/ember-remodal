@@ -36,20 +36,21 @@ import serviceMissingSrc from '../../examples/service/service-missing.gts?highli
 
   <DemoExample
     @title="Open a named modal"
+    @description="Use the remodal service when the trigger lives in another component. Give the rendered modal a name and pass that name to open() from the trigger’s handler."
     @component={{ServiceBasic}}
     @source={{serviceBasicSrc}}
   />
 
   <DemoExample
     @title="Options at open time"
-    @description="Two buttons open the same modal with different option objects — the options passed to open() decide what renders."
+    @description="Reuse one dialog for a delete prompt and a saved notice. Each call to open() supplies its own title, message and confirm button label."
     @component={{ServiceOptions}}
     @source={{serviceOptionsSrc}}
   />
 
   <DemoExample
     @title="Opening an unrendered name"
-    @description="open() and close() always reject when no modal is currently rendered under the given name."
+    @description="A route change can remove a dialog while another component still knows its name. Catch the rejection from open() or close() when the named dialog has left the page."
     @component={{ServiceMissing}}
     @source={{serviceMissingSrc}}
   />

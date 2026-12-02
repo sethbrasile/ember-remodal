@@ -83,6 +83,7 @@ const ROWS: OptionRow[] = [
 
   <DemoExample
     @title="Toggle behavior live"
+    @description="To keep an accidental backdrop click from dismissing a form, turn off closeOnOutsideClick. Try Escape, Confirm and Cancel to see which exits still close the dialog."
     @component={{BehaviorToggles}}
     @source={{behaviorTogglesSrc}}
   />

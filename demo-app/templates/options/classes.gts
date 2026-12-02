@@ -101,6 +101,7 @@ const ROWS: OptionRow[] = [
 
   <DemoExample
     @title="Theming and legacy classes"
+    @description="When migrating 2.x styles, enable @legacyClassNames for a dialog that still needs the old selectors. Compare it with the themed dialog, which uses @modifier and classes on individual parts."
     @component={{ClassHooks}}
     @source={{classHooksSrc}}
   />

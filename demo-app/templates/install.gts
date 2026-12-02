@@ -67,7 +67,11 @@ import appSrc from '../app.gts?highlight';
       entry in its
       <code>modules</code>
       block.</p>
-    <DemoExample @title="demo-app/app.gts" @source={{appSrc}} />
+    <DemoExample
+      @title="demo-app/app.gts"
+      @description="If your app uses the strict resolver, register the remodal service in its module map so components can inject it by name."
+      @source={{appSrc}}
+    />
   </section>
 
   <section class="docs-section">

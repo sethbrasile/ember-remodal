@@ -30,13 +30,14 @@ import blockLazySrc from '../../examples/usage/block-lazy.gts?highlight';
 
   <DemoExample
     @title="Custom content"
+    @description="Use the block form when a dialog needs a form, an image or another component. Put your own markup between the trigger and the action buttons."
     @component={{BlockBasic}}
     @source={{blockBasicSrc}}
   />
 
   <DemoExample
     @title="Lazy content"
-    @description="m.isOpen is true while the modal is opening, open, or closing — a good place to defer expensive content."
+    @description="If a dialog contains an expensive component, wrap it in an m.isOpen check. Ember mounts it when opening starts and removes it after the closing animation."
     @component={{BlockLazy}}
     @source={{blockLazySrc}}
   />

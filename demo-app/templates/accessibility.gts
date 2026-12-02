@@ -37,6 +37,7 @@ import escapeRulesSrc from '../examples/accessibility/escape-rules.gts?highlight
       as its label.</p>
     <DemoExample
       @title="Three ways to name a dialog"
+      @description="Give screen readers a name to announce when the dialog opens. Choose the built-in title, point to a heading in your content, or supply a label when there is no visible heading."
       @component={{NamedDialog}}
       @source={{namedDialogSrc}}
     />
@@ -60,6 +61,7 @@ import escapeRulesSrc from '../examples/accessibility/escape-rules.gts?highlight
       not addon behavior.</p>
     <DemoExample
       @title="A declared custom keyboard exit"
+      @description="If you hide the close button and turn off Escape, provide a button that keyboard users can reach. Open the dialog, tab to the agreement button and activate it to leave."
       @component={{EscapeRules}}
       @source={{escapeRulesSrc}}
     />

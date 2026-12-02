@@ -16,20 +16,21 @@ import promiseAwaitThenMutateSrc from '../../examples/service/promise-await-then
 
   <DemoExample
     @title="Open, then auto-close"
+    @description="For a short-lived notice, start the timer after the opening animation finishes. This example waits one second, then calls close() on the modal returned by open()."
     @component={{PromiseChain}}
     @source={{promiseChainSrc}}
   />
 
   <DemoExample
     @title="Open over open"
-    @description="Stacked modals work naturally via the browser's top layer, and the scroll lock is reference-counted across them."
+    @description="Ask for a second confirmation while keeping the original dialog open underneath. Closing the top dialog returns you to the first, with page scrolling still locked."
     @component={{PromiseStacked}}
     @source={{promiseStackedSrc}}
   />
 
   <DemoExample
     @title="Await open, then mutate"
-    @description="await this.remodal.open(name), then set tracked state the open modal re-renders with."
+    @description="To replace an opening message once the dialog is visible, await open() and update the tracked text. The same dialog shows the new message."
     @component={{PromiseAwaitThenMutate}}
     @source={{promiseAwaitThenMutateSrc}}
   />

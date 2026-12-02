@@ -21,6 +21,7 @@ import dogListSrc from '../examples/state/dog-list.gts?highlight';
 
   <DemoExample
     @title="Click a dog"
+    @description="Share one detail dialog across a list. Selecting a dog sets the tracked record so the dialog shows that dog’s name, photo and breed."
     @component={{DogList}}
     @source={{dogListSrc}}
   />

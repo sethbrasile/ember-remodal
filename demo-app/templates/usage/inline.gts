@@ -25,20 +25,21 @@ import inlineActionsSrc from '../../examples/usage/inline-actions.gts?highlight'
 
   <DemoExample
     @title="Simple inline modal"
+    @description="For a yes-or-no question, supply the prompt and button labels. EmberRemodal renders the trigger and both choices for you."
     @component={{InlineSimple}}
     @source={{inlineSimpleSrc}}
   />
 
   <DemoExample
     @title="With classes and a modifier"
-    @description="The modifier arg restyles the whole modal; the per-button class args target one button each."
+    @description="Keep the built-in buttons while matching your app’s styles. Here @modifier gives the dialog a dark theme, and the button classes give Confirm and Cancel rounded ends."
     @component={{InlineStyled}}
     @source={{inlineStyledSrc}}
   />
 
   <DemoExample
     @title="With function actions"
-    @description="Each of the four callbacks pushes a toast — onClose's badge is the close reason."
+    @description="To save a change on Confirm or discard it on Cancel, pass a callback for each choice. The toasts show which callbacks run and what reason reaches @onClose."
     @component={{InlineActions}}
     @source={{inlineActionsSrc}}
   />

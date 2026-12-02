@@ -39,19 +39,21 @@ import erButtonDirectSrc from '../../examples/usage/er-button-direct.gts?highlig
 
   <DemoExample
     @title="The yielded button components"
+    @description="Use these when your app supplies the button markup and the modal should handle the click. Wrap your trigger in m.open and your two choices in m.confirm and m.cancel."
     @component={{YieldedButtons}}
     @source={{yieldedButtonsSrc}}
   />
 
   <DemoExample
     @title="Bare actions on your own buttons"
+    @description="If you already have a button or a form, call the action from its click or submit handler. Here “Just close” dismisses the dialog without recording a confirmation or cancellation."
     @component={{YieldedActions}}
     @source={{yieldedActionsSrc}}
   />
 
   <DemoExample
     @title="ErButton, imported directly"
-    @description="ErButtonSignature.Args is { destination?: Element | null; onClick: (event?: Event) => unknown }; it yields a default block, and its element is a <span>."
+    @description="A toolbar is one reason to import ErButton directly. Pass the toolbar element as @destination to put a trigger there, and supply the action through @onClick. Here “Say hello” renders in place and shows a toast."
     @component={{ErButtonDirect}}
     @source={{erButtonDirectSrc}}
   />

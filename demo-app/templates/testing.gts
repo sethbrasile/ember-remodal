@@ -67,6 +67,7 @@ import exampleTestSrc from '../examples/testing/example-test.ts?highlight';
 
   <DemoExample
     @title="demo-app/examples/testing/example-test.ts"
+    @description="Check that placing an order closes the checkout dialog. The test clicks the trigger and confirm button, then checks the native dialog’s open property after each click."
     @source={{exampleTestSrc}}
   />
 </template>

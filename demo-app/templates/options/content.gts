@@ -118,6 +118,7 @@ const ROWS: OptionRow[] = [
 
   <DemoExample
     @title="Naming and buttons"
+    @description="Give a prompt button labels that describe the choice. If the design omits a visible title, use @ariaLabel to name the dialog for screen readers and @closeButtonLabel to name its close button."
     @component={{ContentOptions}}
     @source={{contentOptionsSrc}}
   />

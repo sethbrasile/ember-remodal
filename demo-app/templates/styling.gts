@@ -43,6 +43,7 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       <code>::backdrop</code>, as in the midnight theme below.</p>
     <DemoExample
       @title="src/styles/ember-remodal.css"
+      @description="Look up the default CSS custom properties when changing one detail, such as the close icon color or the keyboard focus ring."
       @source={{themeCssSrc}}
     />
   </section>
@@ -51,10 +52,15 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
     <h2>A custom theme</h2>
     <DemoExample
       @title="Theming with @modifier"
+      @description="Apply the midnight palette to one dialog while the rest of the app keeps its usual theme. The @modifier argument selects which dialog gets the themed styles."
       @component={{ThemeMidnight}}
       @source={{themeMidnightSrc}}
     />
-    <DemoExample @title="demo-midnight.css" @source={{midnightCssSrc}} />
+    <DemoExample
+      @title="demo-midnight.css"
+      @description="When switching to a dark card, pair the button fills, labels and focus rings with the new background. The final rule darkens the backdrop behind the card."
+      @source={{midnightCssSrc}}
+    />
   </section>
 
   <section class="docs-section">
@@ -72,10 +78,15 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       <code>.ember-remodal-paragraph</code>.</p>
     <DemoExample
       @title="A square, outlined theme"
+      @description="Match a design that calls for sharp corners and outlined buttons. Open the dialog to see the card border and both button outlines against the tinted backdrop."
       @component={{BackdropAndParts}}
       @source={{backdropAndPartsSrc}}
     />
-    <DemoExample @title="demo-outline.css" @source={{outlineCssSrc}} />
+    <DemoExample
+      @title="demo-outline.css"
+      @description="Use these selectors when a theme needs borders or square corners. The demo-outline class limits the card, button and backdrop rules to dialogs using this theme."
+      @source={{outlineCssSrc}}
+    />
   </section>
 
   <section class="docs-section">
@@ -88,6 +99,7 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       class, so the behavior is visible without changing an OS setting.</p>
     <DemoExample
       @title="Simulated reduced motion"
+      @description="Preview what someone with reduced motion enabled will see. Check the box, then open and close the dialog to compare it with the animated version."
       @component={{ReducedMotion}}
       @source={{reducedMotionSrc}}
     />
