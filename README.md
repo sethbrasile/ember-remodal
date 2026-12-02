@@ -265,8 +265,7 @@ merge into — rather than replace — the options set by a previous `open()` ca
 so they persist until replaced.
 
 The one exception is the naming group — `title`, `ariaLabel` and
-`ariaLabelledBy`. Those are mutually exclusive (the dialog carries exactly one
-naming attribute), so supplying any of them to `open()` clears the overrides for
+`ariaLabelledBy`. Supplying any of them to `open()` clears the overrides for
 the other two. Without that, `open('x', { ariaLabel: 'Session expired' })`
 followed by `open('x', { title: 'Delete record?' })` would leave the dialog
 displaying one thing and announcing another.
@@ -295,7 +294,11 @@ work.
 | `ariaLabelledBy`   | —               | Id (or space-separated ids) of your own markup that names the dialog — a heading in the block, typically. Wins over both `@ariaLabel` and `@title`, matching the accname algorithm |
 | `closeButtonLabel` | `'Close Modal'` | `aria-label` and `title` for the built-in close button. An option so it can be translated                                                                                          |
 
-Exactly one naming attribute is ever emitted, and a blank string (`@title=" "`)
+If none of the IDs in `@ariaLabelledBy` exists, the dialog uses `@ariaLabel`
+or the text of `@title` as its fallback name. A referenced heading takes
+precedence as soon as it renders.
+
+A blank string (`@title=" "`)
 counts as absent — the accname algorithm trims it to nothing, so pretending
 otherwise would produce a dialog the guard reports as named and a screen reader
 announces as "dialog". The same rule holds for every argument in this table:

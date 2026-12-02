@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { htmlSafe } from '@ember/template';
 import EmberRemodal from '#src/components/ember-remodal.gts';
 import cssSource from '../../src/styles/ember-remodal.css?raw';
 import {
@@ -211,7 +212,7 @@ module('Rendering | ember-remodal | accessibility', function (hooks) {
       .hasAttribute('aria-labelledby', 'consumer-heading')
       .doesNotHaveAttribute(
         'aria-label',
-        'only one naming attribute is emitted',
+        'no fallback is emitted when there is no @ariaLabel or @title',
       );
     assert.strictEqual(
       authoredAccessibleName(dialog()),
@@ -245,10 +246,135 @@ module('Rendering | ember-remodal | accessibility', function (hooks) {
     );
     assert
       .dom('[data-test-id="modalWrapper"]')
-      .doesNotHaveAttribute('aria-label');
+      .hasAttribute(
+        'aria-label',
+        'An aria-label',
+        'the explicit @ariaLabel rides along as the fallback, not @title',
+      );
     assert
       .dom('[data-test-id="title"]')
       .hasText('A visible title', 'the visible title still renders');
+  });
+
+  test('a broken @ariaLabelledBy falls back to @ariaLabel', async function (assert) {
+    await render(
+      <template>
+        <EmberRemodal
+          @openButton="Open"
+          @ariaLabel="Fallback label"
+          @ariaLabelledBy="nothing-with-this-id"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-id="modalWrapper"]')
+      .hasAttribute('aria-labelledby', 'nothing-with-this-id')
+      .hasAttribute('aria-label', 'Fallback label');
+    assert.strictEqual(authoredAccessibleName(dialog()), 'Fallback label');
+
+    const warnings = await captureWarnings(() =>
+      click('[data-test-id="openButton"]'),
+    );
+    assert.deepEqual(warnings, [], 'the dialog is named, so no warning');
+  });
+
+  test('a broken @ariaLabelledBy falls back to @title', async function (assert) {
+    await render(
+      <template>
+        <EmberRemodal
+          @openButton="Open"
+          @title="Title fallback"
+          @ariaLabelledBy="nothing-with-this-id"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-id="modalWrapper"]')
+      .hasAttribute('aria-label', 'Title fallback');
+    assert.strictEqual(authoredAccessibleName(dialog()), 'Title fallback');
+
+    const warnings = await captureWarnings(() =>
+      click('[data-test-id="openButton"]'),
+    );
+    assert.deepEqual(warnings, [], 'the dialog is named, so no warning');
+  });
+
+  test('a missing id falls back to the rendered text of an htmlSafe title', async function (assert) {
+    const title = htmlSafe('Delete <em>everything</em>?') as unknown as string;
+    await render(
+      <template>
+        <EmberRemodal @title={{title}} @ariaLabelledBy="missing" />
+      </template>,
+    );
+    assert.strictEqual(authoredAccessibleName(dialog()), 'Delete everything?');
+  });
+
+  test('a late-resolving @ariaLabelledBy takes over from the fallback, and yields back when it goes', async function (assert) {
+    await render(
+      <template>
+        <EmberRemodal
+          @ariaLabel="Fallback label"
+          @ariaLabelledBy="late-heading"
+        />
+      </template>,
+    );
+
+    assert.strictEqual(
+      authoredAccessibleName(dialog()),
+      'Fallback label',
+      'before the target exists, the fallback names the dialog',
+    );
+
+    const heading = document.createElement('h2');
+    heading.id = 'late-heading';
+    heading.textContent = 'Late heading';
+    dialog().appendChild(heading);
+
+    assert.strictEqual(
+      authoredAccessibleName(dialog()),
+      'Late heading',
+      'once the IDREF resolves it outranks the fallback',
+    );
+    assert
+      .dom('[data-test-id="modalWrapper"]')
+      .hasAttribute('aria-label', 'Fallback label');
+
+    heading.remove();
+    assert.strictEqual(authoredAccessibleName(dialog()), 'Fallback label');
+  });
+
+  test('a valid @ariaLabelledBy is not shadowed by the @title fallback', async function (assert) {
+    await render(
+      <template>
+        <EmberRemodal @title="Visible title" @ariaLabelledBy="real-heading">
+          <h2 id="real-heading">Real heading</h2>
+        </EmberRemodal>
+      </template>,
+    );
+
+    assert.strictEqual(authoredAccessibleName(dialog()), 'Real heading');
+  });
+
+  test('an empty reference target still triggers the naming warning', async function (assert) {
+    await render(
+      <template>
+        <EmberRemodal
+          @ariaLabel="Fallback"
+          @ariaLabelledBy="empty-target"
+          @openButton="Open"
+        >
+          <span id="empty-target"></span>
+        </EmberRemodal>
+      </template>,
+    );
+    const warnings = await captureWarnings(() =>
+      click('[data-test-id="openButton"]'),
+    );
+    assert.true(
+      warnings.some((warning) => warning.includes('accessible name')),
+    );
   });
 
   test('a dangling @ariaLabelledBy idref names nothing, and warns', async function (assert) {

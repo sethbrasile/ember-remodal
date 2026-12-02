@@ -4,9 +4,7 @@ import { waitForPromise } from '@ember/test-waiters';
 import type EmberRemodal from '../components/ember-remodal.gts';
 import type { EmberRemodalOptions } from '../components/ember-remodal.gts';
 
-// The three options that name the dialog. They are mutually exclusive — the
-// component emits exactly one naming attribute, in accname's own precedence
-// order — so they are also mutually exclusive ACROSS opens: a later
+// Overrides for the three naming options replace one another across calls. A later
 // `open(name, { title })` must not leave the previous call's `ariaLabel`
 // winning, or the dialog announces one thing while displaying another
 // (WCAG 4.1.2, 1.3.1). Everything else still merges, which is 2.x's

@@ -5,6 +5,7 @@ import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
+import { isHTMLSafe } from '@ember/template';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import type Owner from '@ember/owner';
@@ -453,11 +454,8 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     return presentString(this.opt('ariaLabelledBy'));
   }
 
-  // Exactly one naming attribute is ever emitted, in the accname algorithm's
-  // own order: aria-labelledby, then aria-label, then the generated <h2> id.
-  // Emitting two would be harmless to a screen reader but would leave the DOM
-  // claiming a name that is not the one in effect — and silently ignoring an
-  // explicitly-passed @ariaLabel is worse than honoring it.
+  // Keep the consumer's idrefs live so the browser picks up a heading that
+  // appears after the dialog renders.
   get labelledById(): string | undefined {
     if (this.ariaLabelledBy) {
       return this.ariaLabelledBy;
@@ -469,35 +467,34 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
   }
 
   get labelAttribute(): string | undefined {
-    return this.ariaLabelledBy ? undefined : this.ariaLabel;
+    if (this.ariaLabel || !this.ariaLabelledBy) {
+      return this.ariaLabel;
+    }
+    // All-unresolved idrefs fall through to aria-label. A classic htmlSafe
+    // title renders as markup in the heading; its label needs the text.
+    const title = this.title;
+    if (isHTMLSafe(title) && typeof document !== 'undefined') {
+      const template = document.createElement('template');
+      template.innerHTML = String(title);
+      return template.content.textContent?.trim() || undefined;
+    }
+    return title;
   }
 
-  // Whether the dialog actually resolves to a name — not whether a naming
-  // attribute is present. A consumer-supplied @ariaLabelledBy can point at an
-  // id that does not exist (a typo, a heading behind an {{#if}} that did not
-  // render), which names nothing at all; trusting the attribute would be the
-  // same "the platform handles it" assumption this guard exists to catch.
-  // Read only from auditAccessibility, i.e. with the dialog open and its
-  // subtree in the document.
+  // Read when opening, after the dialog subtree is in the document. Even
+  // an empty referenced element takes precedence over a fallback label.
   get hasAccessibleName(): boolean {
-    if (this.ariaLabelledBy) {
-      return this.labelledByResolves;
-    }
-    return Boolean(this.ariaLabel) || Boolean(this.title);
-  }
-
-  private get labelledByResolves(): boolean {
     const idref = this.ariaLabelledBy;
-    if (!idref || typeof document === 'undefined') {
-      return false;
+    if (!idref) {
+      return Boolean(this.ariaLabel || this.title);
     }
-    return idref
+    const targets = String(idref)
       .split(/\s+/)
-      .filter(Boolean)
-      .some((id) => {
-        const target = document.getElementById(id);
-        return (target?.textContent ?? '').trim() !== '';
-      });
+      .map((id) => this.dialogElement?.ownerDocument.getElementById(id))
+      .filter((target) => target != null);
+    return targets.length
+      ? targets.some((target) => Boolean(target.textContent?.trim()))
+      : Boolean(this.labelAttribute);
   }
 
   get closeButtonLabel(): string {

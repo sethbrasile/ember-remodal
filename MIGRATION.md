@@ -738,11 +738,11 @@ and 2.19. Version 3 makes that label configurable.
 Three new options take part: `@ariaLabel` (a name for a modal with no visible
 `@title`), `@ariaLabelledBy` (the id of your own on-screen markup, so a
 block-only modal can be named without duplicating its heading text), and
-`@closeButtonLabel` (default `'Close Modal'`, translatable). Opening a modal
-with none of `@title` / `@ariaLabel` / `@ariaLabelledBy` warns in development
-(`ember-remodal.modal-without-accessible-name`), and so does an
-`@ariaLabelledBy` whose idref resolves to no element with text — an attribute
-that is present and names nothing.
+`@closeButtonLabel` (default `'Close Modal'`, translatable). If none of the IDs
+in `@ariaLabelledBy` exists yet, the dialog falls back to `@ariaLabel` or the
+text of `@title`. When the referenced heading renders, it supplies the name.
+Opening a dialog that still has no name triggers the development warning
+`ember-remodal.modal-without-accessible-name`.
 
 One more thing worth knowing if you drive modals from the service: the three
 naming keys are mutually exclusive across `service.open()` calls. Everything
