@@ -53,7 +53,7 @@ import erButtonDirectSrc from '../../examples/usage/er-button-direct.gts?highlig
 
   <DemoExample
     @title="ErButton, imported directly"
-    @description="A toolbar is one reason to import ErButton directly. Pass the toolbar element as @destination to put a trigger there, and supply the action through @onClick. Here “Say hello” renders in place and shows a toast."
+    @description="A toolbar is one reason to import ErButton directly. Pass the toolbar element as @destination to put a trigger there, and supply the action through @onClick. Here “Say hello” renders in place and counts each click."
     @component={{ErButtonDirect}}
     @source={{erButtonDirectSrc}}
   />

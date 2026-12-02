@@ -6,6 +6,8 @@ import midnightCssSrc from '../styles/demo-midnight.css?highlight';
 import BackdropAndParts from '../examples/styling/backdrop-and-parts.gts';
 import backdropAndPartsSrc from '../examples/styling/backdrop-and-parts.gts?highlight';
 import outlineCssSrc from '../styles/demo-outline.css?highlight';
+import PageBlur from '../examples/styling/page-blur.gts';
+import pageBlurSrc from '../examples/styling/page-blur.gts?highlight';
 import ReducedMotion from '../examples/styling/reduced-motion.gts';
 import reducedMotionSrc from '../examples/styling/reduced-motion.gts?highlight';
 import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
@@ -15,7 +17,7 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
 
   <h1>Styling & theming</h1>
   <p class="docs-lede">How the theme ships, the custom-property palette, a
-    worked custom theme, and reduced motion / forced colors.</p>
+    worked custom theme, page blur, and reduced motion / forced colors.</p>
 
   <section class="docs-section">
     <h2>How the theme ships</h2>
@@ -86,6 +88,32 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       @title="demo-outline.css"
       @description="Use these selectors when a theme needs borders or square corners. The demo-outline class limits the card, button and backdrop rules to dialogs using this theme."
       @source={{outlineCssSrc}}
+    />
+  </section>
+
+  <section class="docs-section">
+    <h2>Blurring the page behind a modal</h2>
+    <p>Add the
+      <code>remodal-bg</code>
+      class to the content you want blurred. While any modal is open, the
+      stylesheet blurs it with
+      <code>filter: blur(3px)</code>. Render the modal outside that element: a
+      filter on an ancestor can blur the dialog along with the page. While a
+      modal is open, the filter also turns the blurred element into the
+      containing block for any
+      <code>position: fixed</code>
+      element inside it, so put the class on your main content rather than on a
+      wrapper around a fixed header or widget.</p>
+    <p>Coming from 2.x: CSS keyed on
+      <code>.remodal-bg.remodal-is-opened</code>, or on any other
+      <code>.remodal-bg.remodal-is-*</code>
+      class, no longer matches anything. Move those rules to
+      <code>html.remodal-is-locked .remodal-bg</code>.</p>
+    <DemoExample
+      @title="Page blur with remodal-bg"
+      @description="Keep attention on a dialog by blurring the content behind it. Open the dialog: the photo and paragraph blur, and the dialog stays sharp because it sits outside the blurred element."
+      @component={{PageBlur}}
+      @source={{pageBlurSrc}}
     />
   </section>
 

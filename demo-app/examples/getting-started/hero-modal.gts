@@ -14,8 +14,7 @@ import EmberRemodal from '#src/components/ember-remodal.gts';
     />
     <p>Built on the native
       <code>&lt;dialog&gt;</code>
-      element — no jQuery, full TypeScript types, and every 2.x feature still
-      here.</p>
+      element, with no jQuery and full TypeScript types.</p>
     <div class="demo-modal-actions">
       <m.cancel>
         <button type="button" class="remodal-cancel">Cancel</button>

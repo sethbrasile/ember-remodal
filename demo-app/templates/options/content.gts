@@ -4,6 +4,8 @@ import type { OptionRow } from '../../components/options-table.gts';
 import DemoExample from '../../components/demo-example.gts';
 import ContentOptions from '../../examples/options/content-options.gts';
 import contentOptionsSrc from '../../examples/options/content-options.gts?highlight';
+import OptionsHash from '../../examples/options/options-hash.gts';
+import optionsHashSrc from '../../examples/options/options-hash.gts?highlight';
 
 const ROWS: OptionRow[] = [
   {
@@ -121,5 +123,12 @@ const ROWS: OptionRow[] = [
     @description="Give a prompt button labels that describe the choice. If the design omits a visible title, use @ariaLabel to name the dialog for screen readers and @closeButtonLabel to name its close button."
     @component={{ContentOptions}}
     @source={{contentOptionsSrc}}
+  />
+
+  <DemoExample
+    @title="Options as a hash"
+    @description="When several dialogs share settings, keep them in one object and pass it as @options. This dialog also sets @title directly, and the title from the hash is the one that shows."
+    @component={{OptionsHash}}
+    @source={{optionsHashSrc}}
   />
 </template>

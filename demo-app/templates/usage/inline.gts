@@ -39,7 +39,7 @@ import inlineActionsSrc from '../../examples/usage/inline-actions.gts?highlight'
 
   <DemoExample
     @title="With function actions"
-    @description="To save a change on Confirm or discard it on Cancel, pass a callback for each choice. The toasts show which callbacks run and what reason reaches @onClose."
+    @description="To save a change on Confirm or discard it on Cancel, pass a callback for each choice. The list under the button shows which callbacks run and what reason reaches @onClose."
     @component={{InlineActions}}
     @source={{inlineActionsSrc}}
   />

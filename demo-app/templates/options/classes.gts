@@ -24,7 +24,8 @@ const ROWS: OptionRow[] = [
     name: 'buttonClasses',
     type: 'string',
     default: '—',
-    description: 'Extra classes for all rendered buttons.',
+    description:
+      'Extra classes for the open trigger and the confirm and cancel buttons; not the ✕ close button.',
   },
   {
     name: 'outerButtonClasses',
@@ -86,9 +87,11 @@ const ROWS: OptionRow[] = [
     wrapper and the card, so it is the one hook that can theme the backdrop (via
     <code>::backdrop</code>) as well as the card.
     <code>modalClasses</code>
-    lands on the card alone. Every button-class option lands on the button it
-    names, plus
-    <code>buttonClasses</code>, which lands on all of them. See
+    lands on the card alone. Each button-class option lands on the button it
+    names.
+    <code>buttonClasses</code>
+    lands on the open trigger and on the confirm and cancel buttons; it does not
+    reach the ✕ close button or buttons you render yourself inside a block. See
     <LinkTo @route="styling">Styling & theming</LinkTo>
     for the full worked theme.</p>
 

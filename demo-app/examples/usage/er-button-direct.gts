@@ -1,21 +1,18 @@
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 import { ErButton } from '#src/index.ts';
 // demo-hide
-import type DemoToastsService from '../../services/demo-toasts.ts';
 
 // The demo rendering test checks for content instead of a dialog in this example.
 export const noDialog = true;
 // demo-show
 
 export default class ErButtonDirect extends Component {
-  // demo-hide
-  @service('demo-toasts') declare toasts: DemoToastsService;
-  // demo-show
+  @tracked clicks = 0;
 
   handleClick = (): void => {
-    // A direct import has no modal action attached. This demo shows a toast on click.
-    this.toasts.push('ErButton clicked directly');
+    // A direct import has no modal action attached; @onClick is all it runs.
+    this.clicks += 1;
   };
 
   <template>
@@ -24,5 +21,6 @@ export default class ErButtonDirect extends Component {
     <ErButton @onClick={{this.handleClick}}>
       <button type="button" class="demo-button">Say hello</button>
     </ErButton>
+    <p>Clicks: {{this.clicks}}</p>
   </template>
 }

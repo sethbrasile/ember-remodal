@@ -66,10 +66,12 @@ import heroModalSrc from '../examples/getting-started/hero-modal.gts?highlight';
       <li>Reduced-motion + forced-colors CSS —
         <LinkTo @route="styling">Styling & theming</LinkTo></li>
       <li>Full TypeScript/Glint types —
-        <LinkTo @route="migration">Migrating from 2.x</LinkTo></li>
+        <LinkTo @route="install">Install</LinkTo></li>
     </ul>
     <p>
       <a href="https://github.com/sethbrasile/ember-remodal">GitHub</a>
+      ·
+      <a href="https://github.com/sethbrasile/ember-remodal#readme">README</a>
       ·
       <a href="https://www.npmjs.com/package/ember-remodal">npm</a>
       ·

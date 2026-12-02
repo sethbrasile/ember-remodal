@@ -47,15 +47,15 @@ const ROWS: OptionRow[] = [
   {{pageTitle "Action hooks"}}
 
   <h1>Action hooks</h1>
-  <p class="docs-lede">The five callbacks, visualised as toasts, and every path
-    that produces a close reason.</p>
+  <p class="docs-lede">The five callbacks, shown as toasts and in a log, and
+    every path that produces a close reason.</p>
 
   <OptionsTable @rows={{ROWS}} />
 
-  <p>Toasts render behind an open modal's backdrop — the dialog is in the
-    browser's top layer, which paints above everything regardless of z-index —
-    so a toast pushed while a modal is open becomes visible once the modal
-    closes.</p>
+  <p>An open dialog sits in the browser's top layer, above everything else on
+    the page, so toasts appear behind it. Each toast disappears after four
+    seconds, which means one shown while the modal is open can be gone before
+    you close it. The event log in the example below keeps every call in order.</p>
 
   <DemoExample
     @title="Every hook, and a veto"

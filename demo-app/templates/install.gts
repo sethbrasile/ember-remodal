@@ -4,12 +4,20 @@ import { LinkTo } from '@ember/routing';
 import DemoExample from '../components/demo-example.gts';
 import appSrc from '../app.gts?highlight';
 
+const GLINT_REGISTRY = `// types/glint.d.ts
+import '@glint/environment-ember-loose';
+import type EmberRemodalRegistry from 'ember-remodal/template-registry';
+
+declare module '@glint/environment-ember-loose/registry' {
+  export default interface Registry extends EmberRemodalRegistry {}
+}`;
+
 <template>
   {{pageTitle "Install"}}
 
   <h1>Install</h1>
   <p class="docs-lede">Requirements, the install command, the stylesheet import,
-    and how to register the addon in a strict-resolver app.</p>
+    Glint setup, and how to register the addon in a strict-resolver app.</p>
 
   <section class="docs-section">
     <h2>Requirements</h2>
@@ -53,6 +61,26 @@ import appSrc from '../app.gts?highlight';
       <code>@layer ember-remodal</code>, so unlayered app CSS overrides it
       without a specificity fight — see
       <LinkTo @route="styling">Styling & theming</LinkTo>.</p>
+  </section>
+
+  <section class="docs-section">
+    <h2>TypeScript and Glint</h2>
+    <p>The package ships its own types and Glint signatures. In a strict-mode
+      app (<code>.gjs</code>
+      /
+      <code>.gts</code>), importing the component is all Glint needs. In a
+      loose-mode (classic)
+      <code>.hbs</code>
+      template, where the component is resolved by name, add the addon's
+      template registry to your own. Without it, Glint reports a type error on
+      every
+      <code>ember-remodal</code>
+      invocation.</p>
+    <pre><code>{{GLINT_REGISTRY}}</code></pre>
+    <p>Keep the
+      <code>import type</code>:
+      <code>ember-remodal/template-registry</code>
+      contains types only and emits no JavaScript.</p>
   </section>
 
   <section class="docs-section">

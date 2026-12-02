@@ -1,38 +1,37 @@
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 import EmberRemodal from '#src/components/ember-remodal.gts';
 import type { CloseReason } from '#src/components/ember-remodal.gts';
-// demo-hide
-import type DemoToastsService from '../../services/demo-toasts.ts';
-// demo-show
 
 export default class InlineActions extends Component {
-  // demo-hide
-  @service('demo-toasts') declare toasts: DemoToastsService;
-  // demo-show
+  @tracked events: string[] = [];
+
+  record(event: string): void {
+    this.events = [...this.events, event];
+  }
 
   handleOpen = (): void => {
-    this.toasts.push('onOpen fired');
+    this.record('onOpen');
   };
 
   handleConfirm = (): void => {
-    this.toasts.push('onConfirm fired');
+    this.record('onConfirm');
   };
 
   handleCancel = (): void => {
-    this.toasts.push('onCancel fired');
+    this.record('onCancel');
   };
 
   handleClose = (reason?: CloseReason): void => {
-    this.toasts.push('onClose fired', { badge: reason ?? 'none' });
+    this.record(`onClose (reason: ${reason ?? 'none'})`);
   };
 
   <template>
     <EmberRemodal
       @openButton="Open modal with actions"
       @openButtonClasses="demo-button"
-      @title="Watch the toasts"
-      @text="Confirm, cancel, or close this modal (Escape, backdrop, ✕) and watch the toast queue in the corner."
+      @title="Watch the hooks fire"
+      @text="Confirm, cancel, or close this modal with Escape, a backdrop click or ✕, then check the list under the button."
       @confirmButton="Confirm"
       @cancelButton="Cancel"
       @onOpen={{this.handleOpen}}
@@ -40,5 +39,12 @@ export default class InlineActions extends Component {
       @onCancel={{this.handleCancel}}
       @onClose={{this.handleClose}}
     />
+    {{#if this.events.length}}
+      <ol class="demo-log">
+        {{#each this.events as |event|}}
+          <li>{{event}}</li>
+        {{/each}}
+      </ol>
+    {{/if}}
   </template>
 }

@@ -10,8 +10,8 @@ import escapeRulesSrc from '../examples/accessibility/escape-rules.gts?highlight
   {{pageTitle "Accessibility"}}
 
   <h1>Accessibility</h1>
-  <p class="docs-lede">Naming the dialog, the Escape rules, and the
-    focusable-control requirement for yielded blocks.</p>
+  <p class="docs-lede">Naming the dialog, the Escape rules, where focus goes
+    after closing, and the focusable-control requirement for yielded blocks.</p>
 
   <section class="docs-section">
     <h2>Native &lt;dialog&gt;</h2>
@@ -65,6 +65,21 @@ import escapeRulesSrc from '../examples/accessibility/escape-rules.gts?highlight
       @component={{EscapeRules}}
       @source={{escapeRulesSrc}}
     />
+  </section>
+
+  <section class="docs-section">
+    <h2>Focus after closing</h2>
+    <p>The browser, not the addon, puts focus back when the dialog closes.
+      <code>showModal()</code>
+      records which element had focus when the modal opened, and focus returns
+      to it once the closing animation finishes, roughly 300ms after
+      <code>close()</code>
+      is called. That element is not always the button that opened the modal:
+      Safari does not focus a button when it is clicked, so the recorded element
+      is often
+      <code>&lt;body&gt;</code>. If your flow needs focus in a particular place
+      after closing, move it yourself in
+      <code>@onClose</code>.</p>
   </section>
 
   <section class="docs-section">
