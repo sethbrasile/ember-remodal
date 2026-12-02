@@ -24,7 +24,7 @@ Seth approved the fast-forward, and `master` moved to `475e434`. All 13 CI jobs 
 
 **The audit prompt now offers fixes.** At Seth's direction the readiness audit prompt in `MIGRATION.md` runs in four stages: size, audit, report, fix. It sizes the job and opens a discussion about sections, progress notes and subagents on large apps, audits without changing app code, writes a report to the repository's conventions, and then offers the fixes with state tracking. An independent Fable review found four must-fix paths and several resumability gaps, all applied. A dogfood run on the fixture app with file-writing tools wrote only the report, found the same breaks as the earlier run, and stopped at the offer. The fix stage itself has not been exercised.
 
-What remains: GitHub Releases for the two versions are drafted and wait for Seth's approval, and Grouping 3 stays on er-1u2.
+Seth approved the GitHub Releases on December 1, and both are published: 2.19.0 marked latest and 3.0.0-beta.0 marked pre-release. What remains is Grouping 3, on er-1u2.
 
 ## Release map
 
