@@ -30,18 +30,23 @@ Seth approved the GitHub Releases on December 1, and both are published: 2.19.0 
 
 ## After this plan: 3.0.0 final
 
-Recorded December 2. Nothing in this plan or the upgrade design says what takes 3.0 out of beta. Epic er-9jj holds that work. The recommended route is one more beta carrying the API-surface changes, then 3.0.0 on `latest`.
+Seth agreed on December 2 to ship the 3.x public contract in 3.0.0-beta.1. Before 3.0.0 moves to `latest`, verify all of the following on er-9jj.10:
 
-| Bead | Work | Size | Effort | Starts |
+- Walk one real consumer from 2.18 to 2.19, read its warnings, then upgrade it to beta.1. The same app can cover er-9jj.7 if it exercises the sectioned audit.
+- Allow 14 days from beta.1's npm publication with no reported release blocker. Record the registry timestamp and earliest stable date on er-9jj.9.
+- Verify zero open high or critical advisories in the published dependency closure.
+- Obtain Seth's approval of the individual dispositions for the nine issues and PR #54. Post approved comments and closures after stable.
+
+| Bead | Work | Size | Effort | Status or prerequisite |
 | --- | --- | --- | --- | --- |
-| er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Now |
-| er-9jj.2 | Design the 3.x public contract: component members, what the service returns, which import paths are public | M | High | Now, with Seth |
+| er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Agreed December 2, recorded above |
+| er-9jj.2 | Design the 3.x public contract: component members, what the service returns, which import paths are public | M | High | In design with Seth |
 | er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | After .2 |
 | er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | After .2 |
-| er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Now |
-| er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Now |
+| er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | In progress |
+| er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Checking upstream fixes |
 | er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Once Seth names an app |
-| er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Now; Seth approves before anything is posted |
+| er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Drafting. Seth approves before stable, posting follows stable |
 | er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | After .3, .4 and .5, with Seth's approval |
 | er-9jj.10 | Release 3.0.0 on `latest` | M | Medium | When the criteria from .1 are met, with Seth's approval |
 
