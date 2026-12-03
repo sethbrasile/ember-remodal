@@ -45,3 +45,10 @@ Work in `package.json`, `src/test-support/index.ts`, the component and button mo
 - [x] Share one internal implementation of scroll-lock and animation state between component and test helpers. Move the button focusability predicate off its public module. Update source tests and keep internal files outside the public exports and classic app-tree re-exports. Verify lock acquisition, cleanup, and test animation configuration using the packaged component and supported helpers.
 - [x] Update the package verification script's coverage checks for explicit exports. Keep the independent tarball install, positive and negative type assertions, and runtime smoke. Document alias replacements, the type-only registry import, the public helpers and the internal wrapper class in the unreleased migration notes.
 - [x] Run `pnpm lint`, `pnpm test`, `pnpm verify:published-package`, and `pnpm build:demo`. Inspect the packed file list and the final diff. Record results and commit references on both beads and update the release table.
+
+## Independent consumer verification
+
+Both the Ember 5.8 compatibility build and Ember 6.12 strict build rejected the first beta.1 candidate at `b147b60`. Embroider reverse-resolves the files in `ember-addon.app-js` through the package export map when it merges the addon into an application. Loading a physical file in the package gate did not exercise that step.
+
+- [x] Route the three supported deep imports to those same app-tree files. Each wrapper re-exports its class from the root. Verify that every metadata target resolves from its public specifier and retains class identity.
+- [ ] Pack a replacement from a clean commit, install those exact bytes into both hosts and run the browser tests.

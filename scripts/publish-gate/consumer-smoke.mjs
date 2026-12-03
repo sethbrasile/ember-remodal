@@ -128,16 +128,32 @@ export const BLOCKED_SPECIFIERS = [
     specifier: 'ember-remodal/-private/shared-state',
     file: 'dist/-private/shared-state.js',
   },
+  {
+    specifier: 'ember-remodal/-private/focusable',
+    file: 'dist/-private/focusable.js',
+  },
 ];
 
 /**
- * The classic resolver metadata: each `ember-addon.app-js` key, and the root
- * export its physical target must re-export.
+ * The classic resolver metadata: each `ember-addon.app-js` key, the root export
+ * its physical target must re-export, and the public deep specifier that must
+ * resolve to that same physical target. Embroider's `mergeMaps` reverse-maps
+ * every app-js target through `exports` (`externalName`) and fails the host
+ * build when no public specifier reaches it.
  */
 const APP_JS = Object.freeze({
-  './components/ember-remodal.js': 'EmberRemodal',
-  './components/ember-remodal/er-button.js': 'ErButton',
-  './services/remodal.js': 'RemodalService',
+  './components/ember-remodal.js': {
+    rootName: 'EmberRemodal',
+    specifier: 'ember-remodal/components/ember-remodal',
+  },
+  './components/ember-remodal/er-button.js': {
+    rootName: 'ErButton',
+    specifier: 'ember-remodal/components/ember-remodal/er-button',
+  },
+  './services/remodal.js': {
+    rootName: 'RemodalService',
+    specifier: 'ember-remodal/services/remodal',
+  },
 });
 
 const require = createRequire(import.meta.url);
@@ -278,10 +294,13 @@ function checkClassIdentity() {
 }
 
 /**
- * Classic hosts reach the app tree through `ember-addon.app-js`, not through
- * `exports`. Each mapped file must physically ship under `dist/_app_/`, load by
- * its file path (which makes its own package-name import resolve through
- * `exports`), and re-export the same class as the root.
+ * Classic hosts reach the app tree through `ember-addon.app-js`. Each mapped
+ * file must physically ship under `dist/_app_/`, re-export the same class as
+ * the root, AND be the file its public deep specifier resolves to: Embroider
+ * (`ModuleResolver.mergeMaps` → `externalName`) reverse-maps each app-js target
+ * through `exports`, and a target no public specifier reaches fails real host
+ * builds with "not accessible from outside the package". Loading the file by
+ * URL alone does not prove that, so the gate checks the resolution too.
  */
 async function checkAppJs() {
   const dir = packageDir();
@@ -302,7 +321,7 @@ async function checkAppJs() {
     `got [${actualKeys.join(', ')}]`,
   );
 
-  for (const [key, rootName] of Object.entries(APP_JS)) {
+  for (const [key, { rootName, specifier }] of Object.entries(APP_JS)) {
     const label = `app-js ${key}`;
     const target = appJs[key];
     if (typeof target !== 'string') {
@@ -317,8 +336,36 @@ async function checkAppJs() {
       );
       continue;
     }
+    const fileUrl = pathToFileURL(file).href;
+    let resolved;
     try {
-      const namespace = await import(pathToFileURL(file).href);
+      resolved = import.meta.resolve(specifier);
+    } catch (error) {
+      failures.push(
+        `${label}: public specifier ${specifier} does not resolve — ${error.code ?? error.name}: ${firstLine(error)}`,
+      );
+    }
+    if (resolved !== undefined) {
+      check(
+        `${label}: ${specifier} resolves to the app-js target ${target}`,
+        resolved === fileUrl,
+        `it resolves to ${resolved}, so Embroider cannot reverse-map ${target} to a public specifier`,
+      );
+    }
+    try {
+      const namespace = await import(fileUrl);
+      check(
+        `${label} → ${target} exports exactly [default]`,
+        sameList(Object.keys(namespace), ['default']),
+        `got [${Object.keys(namespace).join(', ')}]`,
+      );
+      const deep = namespaces.get(specifier) ?? (await import(specifier));
+      check(
+        `${label}: ${specifier} and ${target} hand back the same class`,
+        typeof namespace.default === 'function' &&
+          deep.default === namespace.default,
+        'the deep specifier and the app-js target export different objects',
+      );
       if (!root) {
         continue;
       }

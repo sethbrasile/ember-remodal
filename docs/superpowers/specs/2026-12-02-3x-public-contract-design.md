@@ -60,7 +60,7 @@ Paths below are relative to `ember-remodal`. Make the root the preferred import 
 | `styles/ember-remodal.css` | The shipped stylesheet and its existing declaration. |
 | `package.json`, `addon-main.js` | Package metadata and the CommonJS addon shim hook. |
 
-Use explicit entries for the shipped files. Internal implementation modules, the `/index` aliases and `/_app_/*` are outside the import contract. Keep classic app-tree files available at the paths in `ember-addon.app-js` and verify that their imports resolve. Move or encapsulate the three raw `*ForTesting` functions, `ScrollLockState` and the button focusability predicate so consumers cannot import them through a public module. Keep the singleton state shared by the published helpers and the component.
+Use explicit entries for the shipped files. Internal implementation modules, the `/index` aliases and `/_app_/*` are outside the import contract. Keep classic app-tree files available at the paths in `ember-addon.app-js`. Embroider reverse-resolves each target through the public deep import, so the deep path and the app-tree target must resolve to the same file. Each wrapper re-exports its named class from the root. Move or encapsulate the three raw `*ForTesting` functions, `ScrollLockState` and the button focusability predicate so consumers cannot import them through a public module. Keep the singleton state shared by the published helpers and the component.
 
 ## Beta.1 migration and verification
 

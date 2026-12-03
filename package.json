@@ -25,15 +25,15 @@
     },
     "./components/ember-remodal": {
       "types": "./declarations/components/ember-remodal.d.ts",
-      "default": "./dist/components/ember-remodal.js"
+      "default": "./dist/_app_/components/ember-remodal.js"
     },
     "./components/ember-remodal/er-button": {
       "types": "./declarations/components/ember-remodal/er-button.d.ts",
-      "default": "./dist/components/ember-remodal/er-button.js"
+      "default": "./dist/_app_/components/ember-remodal/er-button.js"
     },
     "./services/remodal": {
       "types": "./declarations/services/remodal.d.ts",
-      "default": "./dist/services/remodal.js"
+      "default": "./dist/_app_/services/remodal.js"
     },
     "./test-support": {
       "types": "./declarations/test-support/index.d.ts",

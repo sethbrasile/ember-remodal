@@ -153,6 +153,29 @@ function finalizeDeclarations() {
   };
 }
 
+// Embroider reverse-resolves each app-js file through package exports. The
+// supported deep imports point to these wrappers, so each wrapper gets its
+// class from the root to avoid importing itself.
+function appReexports() {
+  const classes = {
+    'components/ember-remodal.js': 'EmberRemodal',
+    'components/ember-remodal/er-button.js': 'ErButton',
+    'services/remodal.js': 'RemodalService',
+  };
+  return {
+    name: 'app-reexports',
+    generateBundle() {
+      for (const [path, name] of Object.entries(classes)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `_app_/${path}`,
+          source: `export { ${name} as default } from "ember-remodal";\n`,
+        });
+      }
+    },
+  };
+}
+
 export default {
   // This provides defaults that work well alongside `publicEntrypoints` below.
   // You can augment this if you need to.
@@ -180,15 +203,7 @@ export default {
       ],
     }),
 
-    // These are the modules that should get reexported into the traditional
-    // "app" tree. Things in here should also be in publicEntrypoints above, but
-    // not everything in publicEntrypoints necessarily needs to go here.
-    addon.appReexports([
-      'components/**/*.js',
-      'helpers/**/*.js',
-      'modifiers/**/*.js',
-      'services/**/*.js',
-    ]),
+    appReexports(),
 
     // Follow the V2 Addon rules about dependencies. Your code can import from
     // `dependencies` and `peerDependencies` as well as standard Ember-provided

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, clearRender } from '@ember/test-helpers';
 import PublishedDefault, {
   EmberRemodal as PublishedNamed,
   ErButton as PublishedRootButton,
@@ -124,6 +124,51 @@ module('Rendering | the published package surface', function (hooks) {
 
     await click('[data-test-id="nativeClose"]');
     assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-closed');
+  });
+
+  test('the built component registers with a service from another copy', async function (assert) {
+    // Two installed copies of the addon: the host resolves `service:remodal` to
+    // the #src class (tests/test-helper.ts), while this component is the built
+    // one. Each copy has its own registry module, so registration must live on
+    // the service instance — a module-local map left the source service unable
+    // to see the built modal, a regression from beta.0.
+    const service = this.owner.lookup('service:remodal');
+    assert.true(service instanceof SourceService, 'the host service is #src');
+    const keysBefore = Object.keys(service);
+
+    await render(
+      <template>
+        <PublishedComponent
+          @forService={{true}}
+          @name="cross-copy"
+          @title="Cross copy"
+        />
+      </template>,
+    );
+
+    const opened = await service.open('cross-copy');
+    assert.true(
+      opened instanceof PublishedComponent,
+      'the source service resolves to the built modal',
+    );
+    assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-opened');
+
+    const closed = await service.close('cross-copy');
+    assert.strictEqual(closed, opened, 'both calls resolve to the same handle');
+    assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-closed');
+
+    assert.deepEqual(
+      Object.keys(service),
+      keysBefore,
+      'registration added no enumerable member to the service',
+    );
+
+    await clearRender();
+    await assert.rejects(
+      service.open('cross-copy'),
+      /not rendered/,
+      'tearing the built modal down unregistered it from the source service',
+    );
   });
 
   test('resetRemodalScrollLock releases the lock the built component holds', async function (assert) {

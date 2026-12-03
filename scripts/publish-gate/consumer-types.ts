@@ -103,6 +103,8 @@ import type * as BlockedAppService from 'ember-remodal/_app_/services/remodal';
 import type * as BlockedRegistry from 'ember-remodal/-private/registry';
 // @ts-expect-error -- the raw scroll-lock/animation state stays internal
 import type * as BlockedSharedState from 'ember-remodal/-private/shared-state';
+// @ts-expect-error -- the button's focusability predicate stays internal
+import type * as BlockedFocusable from 'ember-remodal/-private/focusable';
 
 // Exported so that no "declared but never read" diagnostic can land on the
 // import lines above and satisfy their directives instead.
@@ -114,6 +116,7 @@ export type BlockedSpecifiers = [
   typeof BlockedAppService,
   typeof BlockedRegistry,
   typeof BlockedSharedState,
+  typeof BlockedFocusable,
 ];
 
 // --- the shapes, not just the specifiers -------------------------------------

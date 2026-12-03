@@ -43,15 +43,27 @@ export interface RegistryEntry {
   applyOptions(options: EmberRemodalOptions): void;
 }
 
-// Keyed by the service instance, so each owner (each app, each test) gets its
-// own registry and nothing outlives the service it belongs to.
-const registries = new WeakMap<object, Map<string, RegistryEntry[]>>();
+type Registry = Map<string, RegistryEntry[]>;
 
-function registryFor(service: object): Map<string, RegistryEntry[]> {
-  let registry = registries.get(service);
+// Stored ON the service instance, so each owner (each app, each test) gets its
+// own registry and nothing outlives the service it belongs to. Not a
+// module-local WeakMap: an app can end up with two installed copies of this
+// addon, with a component from one injecting the service from the other, and
+// both copies must find the same registry. `Symbol.for` is shared across
+// copies; the major version in the key keeps a future, incompatible entry
+// shape from colliding with this one. The property is non-enumerable and
+// symbol-keyed, so it is not part of the service's declared or visible API.
+const REGISTRY_KEY = Symbol.for('ember-remodal.service-registry.v3');
+
+function existingRegistry(service: object): Registry | undefined {
+  return (service as { [REGISTRY_KEY]?: Registry })[REGISTRY_KEY];
+}
+
+function registryFor(service: object): Registry {
+  let registry = existingRegistry(service);
   if (!registry) {
     registry = new Map();
-    registries.set(service, registry);
+    Object.defineProperty(service, REGISTRY_KEY, { value: registry });
   }
   return registry;
 }
@@ -88,7 +100,7 @@ export function unregisterModal(
   name: string,
   entry: RegistryEntry,
 ): void {
-  const registry = registries.get(service);
+  const registry = existingRegistry(service);
   const stack = registry?.get(name);
   if (!registry || !stack) {
     return;
@@ -111,7 +123,7 @@ export function lookupModal(
   service: object,
   name: string,
 ): RegistryEntry | undefined {
-  return registries.get(service)?.get(name)?.at(-1);
+  return existingRegistry(service)?.get(name)?.at(-1);
 }
 
 // Overrides for the three naming options replace one another across calls. A
