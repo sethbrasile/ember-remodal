@@ -3,6 +3,12 @@
 Issue numbers refer to
 [sethbrasile/ember-remodal](https://github.com/sethbrasile/ember-remodal/issues).
 
+## 3.0.0-beta.2 (unreleased)
+
+- Fixed a startup failure in classic Ember CLI applications that use webpack
+  through ember-auto-import. Importing the addon now accepts the component and
+  service constructors supplied by the classic Ember module loader.
+
 ## 3.0.0-beta.1 (2026-12-03)
 
 - The service returns a typed `RemodalHandle` with read-only `state` and four
