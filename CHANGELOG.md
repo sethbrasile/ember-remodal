@@ -3,7 +3,7 @@
 Issue numbers refer to
 [sethbrasile/ember-remodal](https://github.com/sethbrasile/ember-remodal/issues).
 
-## 3.0.0-beta.2 (unreleased)
+## 3.0.0-beta.2 (2026-12-03)
 
 - Fixed a startup failure in classic Ember CLI applications that use webpack
   through ember-auto-import. Importing the addon now accepts the component and
