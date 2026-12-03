@@ -134,7 +134,10 @@ every app in the inventory. In a sectioned run:
   from that file alone. If you cannot write files, give each section's
   findings in your reply as you finish it.
 - Give each handed-off task the full text of the checks that apply to it.
-  Confirm the file:line evidence it returns before it enters the report.
+  Include the relevant migration-guide passages when the worker cannot
+  open the guide. For each status and finding, check the app's file:line
+  evidence and any claim about 3.0 behavior against the guide or addon
+  source. Mark behavior you cannot confirm for verification.
 
 Check the production requirements before reporting readiness:
 0a. Resolve ember-source for each app from its manifest, workspace overrides

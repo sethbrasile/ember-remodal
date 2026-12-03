@@ -3,7 +3,7 @@
 Issue numbers refer to
 [sethbrasile/ember-remodal](https://github.com/sethbrasile/ember-remodal/issues).
 
-## 3.0.0-beta.1 (unreleased)
+## 3.0.0-beta.1 (2026-12-03)
 
 - The service returns a typed `RemodalHandle` with read-only `state` and four
   methods: `open()`, `close()`, `confirm()`, and `cancel()`. Each returns a
