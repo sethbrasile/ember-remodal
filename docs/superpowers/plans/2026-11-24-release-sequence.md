@@ -42,15 +42,15 @@ Seth agreed on December 2 to ship the 3.x public contract in 3.0.0-beta.1. Befor
 | er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Agreed December 2, recorded above |
 | er-9jj.2 | Design the 3.x public contract | M | High | Closed. Seth approved the [contract spec](../specs/2026-12-02-3x-public-contract-design.md) at `ca958bc` |
 | er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | Complete at `c057cbe`. Opus reviewed the implementation. Lint and 275 Chrome tests passed. The installed handle declarations passed consumer checks |
-| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | In progress. The installed task 1 tarball still exposed the wildcard paths. [Implementation plan](2026-12-02-3x-public-contract.md) |
+| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | Complete at `1dcf663` and `56d93bd`. All nine entries and the three classic re-exports passed verification. 278 Chrome tests passed |
 | er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Complete on `pending/3.0-final` at `e83f93e`. 260 browser tests passed |
 | er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Shim update at `1028bc8` clears all three production advisories. Recheck after approved integration and obtain approval for residual dev-only dismissals |
 | er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Awaiting Seth’s app selection for the sectioned audit |
 | er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Ten individual dispositions and proposed comments on the bead. Seth approves before stable, posting follows stable |
-| er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | After .3, .4 and .5, with Seth's approval |
+| er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | Candidate in verification on `pending/3.0-final`. Seth approves the master update and runs the npm publish |
 | er-9jj.10 | Release 3.0.0 on `latest` | M | Medium | When the criteria from .1 are met, with Seth's approval |
 
-The surface work (.2 to .4) is the gate. `RemodalService.open()` returns the component, so each of its roughly 50 non-private members becomes a semver commitment at 3.0.0, and the `"./*"` export keeps the three `*ForTesting` seams importable. After stable, none of that can be removed without a 4.0. Each bead carries its evidence and a recommendation. The remaining low-severity rows in `.agents/qc/tech-debt.md` are left out on purpose.
+The five-member handle and explicit package imports are ready for beta.1. Release-day verification below applies to the beta and stable candidates.
 
 ## Release map
 
