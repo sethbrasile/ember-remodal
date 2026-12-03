@@ -2,7 +2,10 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import EmberRemodal from '#src/components/ember-remodal.gts';
-import type { CloseReason } from '#src/components/ember-remodal.gts';
+import type {
+  CloseReason,
+  EmberRemodalOptions,
+} from '#src/components/ember-remodal.gts';
 import { dialog, lookupService } from '../helpers/remodal-test-helpers.ts';
 import { setupRemodal } from '#src/test-support/index.ts';
 
@@ -65,7 +68,7 @@ module('Rendering | ember-remodal | confirm and cancel', function (hooks) {
   test('a stale native close racing an in-flight confirm still reports the confirmation reason', async function (assert) {
     // Regression test: a native `close` event arriving mid-animation bumps the
     // transitionId and finalizes with no reason of its own, which made the
-    // in-flight close('confirmation') skip its own finalizeClose — so @onClose
+    // in-flight confirmation close skip its own finalizeClose — so @onClose
     // received undefined instead of 'confirmation'.
     const service = lookupService(this);
     const reasons: (CloseReason | undefined)[] = [];
@@ -212,5 +215,178 @@ module('Rendering | ember-remodal | confirm and cancel', function (hooks) {
     assert.strictEqual(cancelled, 1, '@onCancel fired');
     assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-opened');
     assert.true(dialog().open, 'modal stayed open');
+  });
+
+  // --- the handle's confirm() and cancel(), called directly -----------------
+
+  module('direct handle calls', function () {
+    const operations: {
+      operation: 'confirm' | 'cancel';
+      callback: string;
+      closeOption: string;
+      reason: CloseReason;
+      options: (run: () => unknown, closes?: boolean) => EmberRemodalOptions;
+    }[] = [
+      {
+        operation: 'confirm',
+        callback: 'onConfirm',
+        closeOption: 'closeOnConfirm',
+        reason: 'confirmation',
+        options: (run, closes = true) => ({
+          onConfirm: run,
+          closeOnConfirm: closes,
+        }),
+      },
+      {
+        operation: 'cancel',
+        callback: 'onCancel',
+        closeOption: 'closeOnCancel',
+        reason: 'cancellation',
+        options: (run, closes = true) => ({
+          onCancel: run,
+          closeOnCancel: closes,
+        }),
+      },
+    ];
+
+    for (const {
+      operation,
+      callback,
+      closeOption,
+      reason,
+      options: optionsFor,
+    } of operations) {
+      test(`${operation}() fires @${callback}, closes, reports "${reason}" and resolves with the same handle`, async function (assert) {
+        const service = lookupService(this);
+        const events: string[] = [];
+        const handleCallback = () => events.push(callback);
+        const handleClose = (closeReason?: CloseReason) =>
+          events.push(`close:${String(closeReason)}`);
+        const options = optionsFor(handleCallback);
+
+        await render(
+          <template>
+            <EmberRemodal
+              @forService={{true}}
+              @name="direct"
+              @ariaLabel="Direct"
+              @options={{options}}
+              @onClose={{handleClose}}
+            />
+          </template>,
+        );
+
+        const modal = await service.open('direct');
+        const result = await modal[operation]();
+
+        assert.strictEqual(result, modal, 'resolves with the same handle');
+        assert.strictEqual(modal.state, 'closed', 'and the modal closed');
+        assert.false(dialog().open);
+        assert.deepEqual(events, [callback, `close:${reason}`]);
+      });
+
+      test(`${operation}() with @${closeOption}={{false}} fires @${callback} but keeps the modal open`, async function (assert) {
+        const service = lookupService(this);
+        const events: string[] = [];
+        const handleCallback = () => events.push(callback);
+        const handleClose = () => events.push('close');
+        const options = optionsFor(handleCallback, false);
+
+        await render(
+          <template>
+            <EmberRemodal
+              @forService={{true}}
+              @name="direct"
+              @ariaLabel="Direct"
+              @options={{options}}
+              @onClose={{handleClose}}
+            />
+          </template>,
+        );
+
+        const modal = await service.open('direct');
+        const result = await modal[operation]();
+
+        assert.strictEqual(result, modal, 'resolves with the same handle');
+        assert.strictEqual(modal.state, 'opened', 'the modal stayed open');
+        assert.true(dialog().open);
+        assert.deepEqual(events, [callback], 'no @onClose');
+      });
+
+      test(`${operation}() rejects with a synchronous @${callback} throw and does not close`, async function (assert) {
+        const service = lookupService(this);
+        const events: string[] = [];
+        const handleCallback = () => {
+          throw new Error(`${callback} exploded`);
+        };
+        const handleClose = () => events.push('close');
+        const options = optionsFor(handleCallback);
+
+        await render(
+          <template>
+            <EmberRemodal
+              @forService={{true}}
+              @name="direct"
+              @ariaLabel="Direct"
+              @options={{options}}
+              @onClose={{handleClose}}
+            />
+          </template>,
+        );
+
+        const modal = await service.open('direct');
+        let outcome: unknown;
+        try {
+          // Not a synchronous throw: the call itself must hand back a promise.
+          const pending = modal[operation]();
+          assert.true(pending instanceof Promise, 'returns a promise');
+          await pending;
+          outcome = 'resolved';
+        } catch (error) {
+          outcome = error;
+        }
+
+        assert.strictEqual(
+          (outcome as Error | undefined)?.message,
+          `${callback} exploded`,
+          'the caller receives the throw as a rejection',
+        );
+        assert.strictEqual(modal.state, 'opened', 'the modal did not close');
+        assert.true(dialog().open);
+        assert.deepEqual(events, [], 'no @onClose');
+
+        await modal.close();
+      });
+    }
+
+    test('close() takes no reason, even when a caller passes one at runtime', async function (assert) {
+      const service = lookupService(this);
+      const reasons: (CloseReason | undefined)[] = [];
+      const handleClose = (reason?: CloseReason) => reasons.push(reason);
+
+      await render(
+        <template>
+          <EmberRemodal
+            @forService={{true}}
+            @name="no-reason"
+            @ariaLabel="No reason"
+            @onClose={{handleClose}}
+          />
+        </template>,
+      );
+
+      const modal = await service.open('no-reason');
+      assert.strictEqual(
+        modal.close.length,
+        0,
+        'close() declares no parameter',
+      );
+
+      // An untyped caller (or a DOM event, before the handlers swallowed it).
+      const untypedClose = modal.close as (reason: unknown) => Promise<unknown>;
+      assert.strictEqual(await untypedClose('confirmation'), modal);
+
+      assert.deepEqual(reasons, [undefined], 'the stray argument was ignored');
+    });
   });
 });

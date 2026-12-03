@@ -166,8 +166,8 @@ Warnings fire once per id, can be silenced and only cover paths exercised.
    subclasses, layout overrides and generated element IDs.
 2. Service and state. Find service option aliases, named property reads or
    writes (dot, brackets, destructuring, Ember get/set/getPath/setProperties),
-   .modal and getState(). Trace the receiver: the component returned by
-   await open()/close() still supports open(), close() and state. Replace
+   .modal and getState(). Trace the receiver: the handle returned by
+   await open()/close() still supports open(), close() and read-only state. Replace
    service lookups/writes with open(name, opts) or app-owned tracked state.
    Check conditional rendering, duplicate names, route teardown and default
    names; calls for an unrendered name reject. Catch the promise, including
@@ -473,6 +473,20 @@ the modal is already open does not close and reopen it: the new options are
 applied in place and the open dialog re-renders with them. So to change the text
 of an open modal, call `open()` again with the new `text`, or drive the content
 from your own tracked state in a block-form modal.
+
+### Moving from the beta.0 component type to RemodalHandle
+
+For TypeScript annotations on a service result, import `RemodalHandle` from
+`ember-remodal`. The handle exposes read-only `state`, plus `open()`,
+`close()`, `confirm()` and `cancel()`. Each operation resolves with the same
+handle, so a chain such as `await remodal.open('editor').then(modal => modal.close())`
+continues to work.
+
+If you read `modal.isOpen` in JavaScript, use `modal.state !== 'closed'`.
+In a template, keep using the yielded `m.isOpen`. Move writes to component
+options into arguments or `service.open(name, options)`. For a confirmation or
+cancellation, call the matching method to run the callback and supply its close
+reason. A plain `close()` takes no argument.
 
 ### The `modal` property (and `getState()`) is removed
 

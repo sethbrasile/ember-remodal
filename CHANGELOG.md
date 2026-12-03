@@ -3,6 +3,21 @@
 Issue numbers refer to
 [sethbrasile/ember-remodal](https://github.com/sethbrasile/ember-remodal/issues).
 
+## 3.0.0-beta.1 (unreleased)
+
+- The service returns a typed `RemodalHandle` with read-only `state` and four
+  methods: `open()`, `close()`, `confirm()`, and `cancel()`. Each returns a
+  promise for the same handle. For example,
+  `await remodal.open('editor').then(modal => modal.close())` closes the modal
+  that just opened. Import the type from `ember-remodal`. See the
+  [beta.0 migration notes](MIGRATION.md#moving-from-the-beta0-component-type-to-remodalhandle)
+  for changes to instance reads and option writes.
+- When all IDs in `@ariaLabelledBy` are missing, the dialog uses `@ariaLabel`
+  or the text of `@title` until a referenced heading renders.
+- Updated `@embroider/addon-shim` to require 1.11.0 or later in the 1.x line,
+  removing its legacy Broccoli dependency chain from the addon’s production
+  dependency tree.
+
 ## 3.0.0-beta.0 (2026-12-01)
 
 Version 3 is a ground-up rewrite as a v2 (Embroider-native) addon in

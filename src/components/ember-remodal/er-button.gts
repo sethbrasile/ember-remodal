@@ -49,7 +49,7 @@ const MISSING_FOCUSABLE_CONTENT_MESSAGE =
   'ember-remodal: the yielded <m.open> / <m.confirm> / <m.cancel> components render a click-delegating <span>, so the block must contain your own focusable control. `<m.open>Open modal</m.open>` produces a trigger that mouse users can click but keyboard users can never reach (WCAG 2.1.1). Wrap the label in a real control: `<m.open><button type="button">Open modal</button></m.open>`.';
 
 export default class ErButton extends Component<ErButtonSignature> {
-  handleClick = (event: Event): void => {
+  private handleClick = (event: Event): void => {
     // Deliberately no preventDefault here: the wrapper must not swallow the
     // default behavior of consumer content (checkboxes, form controls, real
     // links). The open trigger's link-safety preventDefault lives in the
@@ -74,7 +74,7 @@ export default class ErButton extends Component<ErButtonSignature> {
   // being focusable *yet*. A throwing assert would take a working application
   // down over a heuristic; a warning is loud, dev-only, and harmless when wrong.
   // The re-check on a microtask covers the synchronously-resolved async case.
-  auditFocusableContent = modifier((element: Element) => {
+  private auditFocusableContent = modifier((element: Element) => {
     let cancelled = false;
     if (!hasFocusableDescendant(element)) {
       void Promise.resolve().then(() => {

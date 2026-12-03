@@ -5,8 +5,10 @@ import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
-import EmberRemodal from '#src/components/ember-remodal.gts';
-import type { CloseReason } from '#src/components/ember-remodal.gts';
+import EmberRemodal, {
+  type CloseReason,
+} from '#src/components/ember-remodal.gts';
+import type { RemodalHandle } from '#src/index.ts';
 import {
   captureWarnings,
   dialog,
@@ -517,7 +519,7 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     // rest of the session, hanging every later settled().
     const reasons: (CloseReason | undefined)[] = [];
     const handleClose = (reason?: CloseReason) => reasons.push(reason);
-    const started: { promise?: Promise<EmberRemodal> } = {};
+    const started: { promise?: Promise<RemodalHandle> } = {};
 
     class EarlyOpener extends Component {
       constructor(owner: Owner, args: object) {
@@ -550,7 +552,7 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
         </template>,
       );
       await waitUntil(() => started.promise !== undefined, { timeout: 2000 });
-      const opening = started.promise as Promise<EmberRemodal>;
+      const opening = started.promise as Promise<RemodalHandle>;
       openOutcome = await settlesWithin(opening, 2000);
       if (openOutcome === 'settled') {
         const modal = await opening;
@@ -761,30 +763,42 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     assert.true(dialog().open, 'the modal survived the drag-release');
   });
 
-  test('isOpen (and thus yielded m.isOpen) stays true through the closing animation', async function (assert) {
+  test('yielded m.isOpen stays true through the closing animation', async function (assert) {
     // Regression test: isOpen previously excluded 'closing', so lazily
     // rendered content driven by `{{#if m.isOpen}}` was torn out the instant
     // close() was called, before the closing animation had a chance to play.
-    // close() sets state synchronously before its first internal await, so
-    // this is observable without racing the render/animation timing.
+    // isOpen is template-only in 3.x, so this asserts what the block renders.
+    // close() sets state synchronously before its first internal await, and
+    // the closing animation waits two frames before it even collects its
+    // animations, so one frame in is reliably mid-close.
     const service = lookupService(this);
 
     await render(
       <template>
-        <EmberRemodal @forService={{true}} @name="lazy" @title="Lazy" />
+        <EmberRemodal @forService={{true}} @name="lazy" @title="Lazy" as |m|>
+          {{#if m.isOpen}}
+            <p data-test-lazy>Lazy content</p>
+          {{/if}}
+        </EmberRemodal>
       </template>,
     );
 
+    assert.dom('[data-test-lazy]').doesNotExist('absent while closed');
+
     const modal = await service.open('lazy');
-    assert.true(modal.isOpen, 'open while opened');
+    assert.dom('[data-test-lazy]').exists('rendered while opened');
 
     const closePromise = modal.close();
-    assert.true(
-      modal.isOpen,
-      'still true synchronously after close() starts (state is "closing")',
-    );
+    assert.strictEqual(modal.state, 'closing', 'the handle reports "closing"');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    assert.strictEqual(modal.state, 'closing', 'still mid-close a frame later');
+    assert
+      .dom('[data-test-lazy]')
+      .exists('the lazy content survives into the closing animation');
 
     await closePromise;
-    assert.false(modal.isOpen, 'false once fully closed');
+    await settled();
+    assert.strictEqual(modal.state, 'closed');
+    assert.dom('[data-test-lazy]').doesNotExist('gone once fully closed');
   });
 });

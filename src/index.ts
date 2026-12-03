@@ -14,3 +14,4 @@ export type {
   ModalState,
 } from './components/ember-remodal.gts';
 export type { ErButtonSignature } from './components/ember-remodal/er-button.gts';
+export type { RemodalHandle } from './-private/registry.ts';

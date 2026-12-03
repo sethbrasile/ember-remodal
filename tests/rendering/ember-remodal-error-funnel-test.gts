@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, settled } from '@ember/test-helpers';
 import EmberRemodal from '#src/components/ember-remodal.gts';
 import { scrollLockStateForTesting } from '#src/components/ember-remodal.gts';
+import type { RemodalHandle } from '#src/index.ts';
 import componentSource from '../../src/components/ember-remodal.gts?raw';
 import {
   captureErrors,
@@ -42,6 +43,17 @@ function templateBoundNames(source: string): string[] {
   return [...names].sort();
 }
 
+/**
+ * Local test instrumentation, and the only place this suite reads past the
+ * five-member handle. The template's handlers are private, so the brand on each
+ * of them is not observable through the DOM: a click that reaches an unbranded
+ * handler behaves identically until the day it throws. Reading the runtime
+ * object is the assertion; nothing outside this file is given the seam.
+ */
+function privateMembersOf(handle: RemodalHandle): Record<string, unknown> {
+  return handle as unknown as Record<string, unknown>;
+}
+
 function explode(message: string): () => never {
   return () => {
     throw new Error(message);
@@ -72,7 +84,7 @@ module('Rendering | ember-remodal | error funnel', function (hooks) {
       </template>,
     );
     const modal = await service.open('funnel');
-    const instance = modal as unknown as Record<string, unknown>;
+    const instance = privateMembersOf(modal);
 
     const bound = templateBoundNames(componentSource).filter(
       (name) => typeof instance[name] === 'function',
@@ -109,6 +121,8 @@ module('Rendering | ember-remodal | error funnel', function (hooks) {
       'the raw confirm() is unbranded, so binding it in the template would fail this test',
     );
     assert.false(DOM_HANDLER in modal.close, 'and so is the raw close()');
+    assert.false(DOM_HANDLER in modal.open, 'and the raw open()');
+    assert.false(DOM_HANDLER in modal.cancel, 'and the raw cancel()');
 
     await modal.close();
   });

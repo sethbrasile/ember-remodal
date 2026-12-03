@@ -195,45 +195,65 @@ function checkCjsHook(entry) {
 }
 
 /**
- * The service's registry is the behavior this major version rewrote, so the
- * gate exercises it through `dist/` rather than asserting the class is truthy:
- * register two modals under one name, prove the newest wins, prove unregistering
- * it uncovers the one it shadowed, and prove an unknown name rejects.
+ * Returns the rejection reason if `run()` hands back a rejected promise, or a
+ * marker string describing what it did instead (threw synchronously, resolved,
+ * or returned something that is not a promise).
+ */
+async function rejectionOf(run) {
+  let result;
+  try {
+    result = run();
+  } catch (error) {
+    return `threw synchronously: ${error?.message}`;
+  }
+  if (!(result instanceof Promise)) {
+    return `returned ${typeof result}, not a promise`;
+  }
+  try {
+    await result;
+    return 'resolved';
+  } catch (error) {
+    return error;
+  }
+}
+
+/**
+ * The service through `dist/`, using only what an application can call.
+ * Registration is internal in 3.x — a rendered `<EmberRemodal @forService>`
+ * registers itself — so the gate proves the registration API is NOT reachable
+ * and that the two public methods reject (rather than throw) for a name no
+ * rendered modal answers to. The duplicate-name stack is covered by the
+ * rendering and unit suites, which can render real modals.
  */
 async function checkServiceRegistry() {
   const { RemodalService } = await import('ember-remodal');
   const service = new RemodalService();
 
-  const first = { open: () => Promise.resolve('first') };
-  const second = { open: () => Promise.resolve('second') };
-
-  service.register('checkout', first);
-  service.register('checkout', second);
-  check(
-    'RemodalService: newest registration wins',
-    (await service.open('checkout')) === 'second',
-    'open() did not resolve through the most recently registered modal',
-  );
-
-  service.unregister('checkout', second);
-  check(
-    'RemodalService: unregistering uncovers the shadowed modal',
-    (await service.open('checkout')) === 'first',
-    'open() did not fall back to the modal that was shadowed',
-  );
-
-  service.unregister('checkout', first);
-  let rejected = false;
-  await service.open('checkout').catch((error) => {
-    rejected = /can not be opened because it is not rendered/.test(
-      error.message,
+  for (const member of ['register', 'unregister', 'lookup', 'modals']) {
+    check(
+      `RemodalService: no public ${member}`,
+      !(member in service),
+      `the service exposes "${member}", but registration is internal in 3.x`,
     );
-  });
-  check(
-    'RemodalService: unknown name rejects',
-    rejected,
-    'open() on an empty registry did not reject with the diagnostic',
-  );
+  }
+
+  for (const [label, run, name] of [
+    ['open(name)', () => service.open('checkout'), 'checkout'],
+    ['close(name)', () => service.close('checkout'), 'checkout'],
+    ['open()', () => service.open(), 'ember-remodal'],
+    ['close()', () => service.close(), 'ember-remodal'],
+  ]) {
+    const outcome = await rejectionOf(run);
+    check(
+      `RemodalService: ${label} with nothing rendered rejects`,
+      outcome instanceof Error &&
+        outcome.message.includes(`"${name}"`) &&
+        /can not be opened because it is not rendered/.test(outcome.message),
+      `expected a rejection naming "${name}" with the not-rendered diagnostic, got ${
+        outcome instanceof Error ? outcome.message : outcome
+      }`,
+    );
+  }
 }
 
 async function main() {
@@ -277,7 +297,7 @@ async function main() {
     await checkServiceRegistry();
   } catch (error) {
     failures.push(
-      `RemodalService registry: ${error.code ?? error.name} — ${error.message.split('\n')[0]}`,
+      `RemodalService behavior: ${error.code ?? error.name} — ${error.message.split('\n')[0]}`,
     );
   }
 

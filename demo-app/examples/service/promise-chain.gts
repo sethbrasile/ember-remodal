@@ -3,7 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import EmberRemodal from '#src/components/ember-remodal.gts';
-import type EmberRemodalComponent from '#src/components/ember-remodal.gts';
+import type { RemodalHandle } from '#src/index.ts';
 import type RemodalService from '#src/services/remodal.ts';
 import DemoLog from '../../components/demo-log.gts';
 import { stamp } from '../../utils/stamp.ts';
@@ -24,7 +24,7 @@ export default class PromiseChain extends Component {
       })
       .then(
         (modal) =>
-          new Promise<EmberRemodalComponent>((resolve) =>
+          new Promise<RemodalHandle>((resolve) =>
             setTimeout(() => resolve(modal), AUTO_CLOSE_DELAY_MS),
           ),
       )

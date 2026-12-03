@@ -3,7 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import EmberRemodal from '#src/components/ember-remodal.gts';
-import type EmberRemodalComponent from '#src/components/ember-remodal.gts';
+import type { RemodalHandle } from '#src/index.ts';
 import type RemodalService from '#src/services/remodal.ts';
 import DemoLog from '../../components/demo-log.gts';
 import { stamp } from '../../utils/stamp.ts';
@@ -14,7 +14,7 @@ const PAUSE_MS = 1000;
 
 // Resolves with the modal after a pause, so each step stays on screen long
 // enough to see.
-function pause(modal: EmberRemodalComponent): Promise<EmberRemodalComponent> {
+function pause(modal: RemodalHandle): Promise<RemodalHandle> {
   return new Promise((resolve) => setTimeout(() => resolve(modal), PAUSE_MS));
 }
 

@@ -1,7 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import type Owner from '@ember/owner';
 import EmberRemodal from '#src/components/ember-remodal.gts';
 import type { CloseReason } from '#src/components/ember-remodal.gts';
@@ -11,6 +12,15 @@ import {
   lookupService,
 } from '../helpers/remodal-test-helpers.ts';
 import { setupRemodal } from '#src/test-support/index.ts';
+
+/** A tracked flag a test can flip to render or tear down a modal. */
+class Visibility {
+  @tracked value = false;
+
+  constructor(initial: boolean) {
+    this.value = initial;
+  }
+}
 
 module('Rendering | remodal service', function (hooks) {
   setupRenderingTest(hooks);
@@ -239,6 +249,165 @@ module('Rendering | remodal service', function (hooks) {
       service.open('snap'),
       /snap.*can not be opened because it is not rendered/,
       'the registry has no stale entry left under the original name',
+    );
+  });
+
+  test('the handle exposes exactly five members, and its state is live and read-only', async function (assert) {
+    const service = lookupService(this);
+
+    await render(
+      <template>
+        <EmberRemodal @forService={{true}} @name="shape" @ariaLabel="Shape" />
+      </template>,
+    );
+
+    const modal = await service.open('shape');
+    for (const member of ['open', 'close', 'confirm', 'cancel'] as const) {
+      assert.strictEqual(
+        typeof modal[member],
+        'function',
+        `${member} is a function`,
+      );
+    }
+
+    // Bound: a detached operation still drives the same instance.
+    const { close } = modal;
+    const closing = close();
+    assert.strictEqual(modal.state, 'closing', 'state is live mid-transition');
+    assert.strictEqual(await closing, modal, 'detached close() resolves');
+    assert.strictEqual(modal.state, 'closed');
+
+    assert.throws(
+      () => {
+        (modal as unknown as { state: string }).state = 'opened';
+      },
+      TypeError,
+      'state has no setter',
+    );
+    assert.strictEqual(modal.state, 'closed', 'and the write changed nothing');
+    assert.false(dialog().open);
+  });
+
+  test('a retained handle stays bound to its own modal across a duplicate-name registration', async function (assert) {
+    const service = lookupService(this);
+    const secondRendered = new Visibility(false);
+
+    await render(
+      <template>
+        <EmberRemodal
+          data-test-first
+          @forService={{true}}
+          @name="dup"
+          @ariaLabel="First"
+        />
+        {{#if secondRendered.value}}
+          <EmberRemodal
+            data-test-second
+            @forService={{true}}
+            @name="dup"
+            @ariaLabel="Second"
+          />
+        {{/if}}
+      </template>,
+    );
+
+    const first = await service.open('dup');
+    assert.true(dialog('[data-test-first]').open, 'the first modal opened');
+
+    const warnings = await captureWarnings(async () => {
+      secondRendered.value = true;
+      await settled();
+    });
+    assert.true(
+      warnings.some((warning) => warning.includes('under the name "dup"')),
+      'the duplicate name warned',
+    );
+
+    const second = await service.open('dup');
+    assert.notStrictEqual(
+      second,
+      first,
+      'the newest registration wins lookups',
+    );
+    assert.true(dialog('[data-test-second]').open, 'the second modal opened');
+    assert.true(dialog('[data-test-first]').open, 'the first is still open');
+
+    assert.strictEqual(
+      await first.close(),
+      first,
+      'the retained handle closes its own modal and resolves with itself',
+    );
+    assert.strictEqual(first.state, 'closed');
+    assert.false(dialog('[data-test-first]').open, 'the first dialog closed');
+    assert.strictEqual(second.state, 'opened', 'the second is untouched');
+    assert.true(dialog('[data-test-second]').open, 'and still open');
+
+    assert.strictEqual(
+      await service.close('dup'),
+      second,
+      'service.close reaches the newest registration',
+    );
+    assert.false(dialog('[data-test-second]').open);
+
+    // Destroying the shadowing modal restores the one it shadowed.
+    secondRendered.value = false;
+    await settled();
+
+    assert.strictEqual(
+      await service.open('dup'),
+      first,
+      'the shadowed modal answers to its name again',
+    );
+    assert.strictEqual(first.state, 'opened');
+    assert.true(dialog('[data-test-first]').open);
+    await first.close();
+  });
+
+  test('tearing down a shadowed modal first does not evict the one shadowing it', async function (assert) {
+    const service = lookupService(this);
+    const firstRendered = new Visibility(true);
+    const secondRendered = new Visibility(true);
+
+    await captureWarnings(() =>
+      render(
+        <template>
+          {{#if firstRendered.value}}
+            <EmberRemodal
+              data-test-first
+              @forService={{true}}
+              @name="order"
+              @ariaLabel="First"
+            />
+          {{/if}}
+          {{#if secondRendered.value}}
+            <EmberRemodal
+              data-test-second
+              @forService={{true}}
+              @name="order"
+              @ariaLabel="Second"
+            />
+          {{/if}}
+        </template>,
+      ),
+    );
+
+    firstRendered.value = false;
+    await settled();
+
+    await service.open('order');
+    assert.true(
+      dialog('[data-test-second]').open,
+      'the live registration still answers after the shadowed one is destroyed',
+    );
+    await service.close('order');
+
+    secondRendered.value = false;
+    await settled();
+
+    await assert.rejects(
+      service.open('order'),
+      /order.*can not be opened because it is not rendered/,
+      'the name is gone once both are destroyed',
     );
   });
 

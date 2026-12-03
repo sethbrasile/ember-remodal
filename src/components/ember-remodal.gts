@@ -11,6 +11,13 @@ import { modifier } from 'ember-modifier';
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type RemodalService from '../services/remodal.ts';
+import {
+  mergeServiceOptions,
+  registerModal,
+  unregisterModal,
+  type RegistryEntry,
+  type RemodalHandle,
+} from '../-private/registry.ts';
 import ErButton from './ember-remodal/er-button.gts';
 import '../styles/ember-remodal.css';
 
@@ -309,22 +316,50 @@ function createOpenButtonTarget(): HTMLSpanElement | null {
   return span;
 }
 
-export default class EmberRemodal extends Component<EmberRemodalSignature> {
-  @service declare remodal: RemodalService;
+// The public surface of an instance is exactly `RemodalHandle`: `state` and the
+// four bound operations. Everything else is `private` — enforced in the
+// emitted declarations, so importing this class recovers nothing the handle
+// hides — and reaches the template, the yield and the service by other means
+// (the template is part of the class body; the service goes through the
+// internal registry entry built in the constructor).
+export default class EmberRemodal
+  extends Component<EmberRemodalSignature>
+  implements RemodalHandle
+{
+  @service declare private remodal: RemodalService;
 
-  @tracked state: ModalState = 'closed';
-  @tracked serviceOverrides: EmberRemodalOptions | null = null;
+  @tracked private modalState: ModalState = 'closed';
+  @tracked private serviceOverrides: EmberRemodalOptions | null = null;
 
-  dialogElement: HTMLDialogElement | null = null;
+  // Live through all four phases. Read-only: every write goes through
+  // `setState`, which keeps the scroll lock in step with it.
+  get state(): ModalState {
+    return this.modalState;
+  }
+
+  private dialogElement: HTMLDialogElement | null = null;
 
   // Created eagerly (not tracked) so yielded `m.open` buttons have a stable
   // portal destination from the very first render; the element is attached to
   // the DOM by `attachOpenButtonTarget`. Only null in SSR, where ErButton
   // falls back to rendering inline.
-  openButtonTarget: HTMLSpanElement | null = createOpenButtonTarget();
+  private openButtonTarget: HTMLSpanElement | null = createOpenButtonTarget();
 
-  private openDeferred: Deferred<this> | null = null;
-  private closeDeferred: Deferred<this> | null = null;
+  // What the service sees of this instance. One object per instance, so
+  // registering and unregistering it is an identity operation.
+  private readonly registryEntry: RegistryEntry = {
+    handle: this,
+    isDestroyed: () => this.isDestroyed,
+    applyOptions: (options) => {
+      this.serviceOverrides = mergeServiceOptions(
+        this.serviceOverrides,
+        options,
+      );
+    },
+  };
+
+  private openDeferred: Deferred<RemodalHandle> | null = null;
+  private closeDeferred: Deferred<RemodalHandle> | null = null;
   // Bumped whenever a new transition (open/close/forced close/destroy) takes
   // over; stale in-flight transitions notice and settle without side effects.
   private transitionId = 0;
@@ -348,7 +383,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     this.testingAnimationDisabled = this.resolveTestingAnimationDisabled(owner);
     if (this.forService) {
       this.registeredName = this.name;
-      this.remodal.register(this.registeredName, this);
+      registerModal(this.remodal, this.registeredName, this.registryEntry);
     }
   }
 
@@ -356,7 +391,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     super.willDestroy();
     this.transitionId += 1;
     if (this.registeredName !== null) {
-      this.remodal.unregister(this.registeredName, this);
+      unregisterModal(this.remodal, this.registeredName, this.registryEntry);
     }
     const wasOpen = this.state !== 'closed';
     const reason = this.pendingCloseReason;
@@ -412,7 +447,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
   // (matches 2.x, where service opts and the options hash overwrote direct
   // attrs via setProperties)
 
-  opt = <K extends keyof EmberRemodalOptions>(
+  private opt = <K extends keyof EmberRemodalOptions>(
     key: K,
   ): EmberRemodalOptions[K] => {
     return (
@@ -420,15 +455,15 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     );
   };
 
-  get name(): string {
+  private get name(): string {
     return this.opt('name') ?? 'ember-remodal';
   }
 
-  get forService(): boolean {
+  private get forService(): boolean {
     return this.opt('forService') ?? false;
   }
 
-  get modifier(): string {
+  private get modifier(): string {
     return this.opt('modifier') ?? '';
   }
 
@@ -436,27 +471,27 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
 
   // Stable per-instance id for the rendered <h2>, so the <dialog> can point
   // aria-labelledby at it. Multiple modals on a page each get their own.
-  get titleId(): string {
+  private get titleId(): string {
     return `${guidFor(this)}-title`;
   }
 
   // Blank strings are treated as absent: `aria-label=" "` names nothing, and a
   // blank @title renders no <h2> worth pointing aria-labelledby at.
-  get title(): string | undefined {
+  private get title(): string | undefined {
     return presentString(this.opt('title'));
   }
 
-  get ariaLabel(): string | undefined {
+  private get ariaLabel(): string | undefined {
     return presentString(this.opt('ariaLabel'));
   }
 
-  get ariaLabelledBy(): string | undefined {
+  private get ariaLabelledBy(): string | undefined {
     return presentString(this.opt('ariaLabelledBy'));
   }
 
   // Keep the consumer's idrefs live so the browser picks up a heading that
   // appears after the dialog renders.
-  get labelledById(): string | undefined {
+  private get labelledById(): string | undefined {
     if (this.ariaLabelledBy) {
       return this.ariaLabelledBy;
     }
@@ -466,7 +501,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     return this.title ? this.titleId : undefined;
   }
 
-  get labelAttribute(): string | undefined {
+  private get labelAttribute(): string | undefined {
     if (this.ariaLabel || !this.ariaLabelledBy) {
       return this.ariaLabel;
     }
@@ -483,7 +518,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
 
   // Read when opening, after the dialog subtree is in the document. Even
   // an empty referenced element takes precedence over a fallback label.
-  get hasAccessibleName(): boolean {
+  private get hasAccessibleName(): boolean {
     const idref = this.ariaLabelledBy;
     if (!idref) {
       return Boolean(this.ariaLabel || this.title);
@@ -497,7 +532,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
       : Boolean(this.labelAttribute);
   }
 
-  get closeButtonLabel(): string {
+  private get closeButtonLabel(): string {
     // `||` already caught `''`, but not `'  '` — which would have put a
     // whitespace-only aria-label on the close button, i.e. the one control on a
     // @disableForeground modal, named nothing at all.
@@ -506,7 +541,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
 
   // Renders a <p>. A blank string is not text, and an empty paragraph in the
   // card is a rendered element nobody asked for.
-  get text(): string | undefined {
+  private get text(): string | undefined {
     return presentString(this.opt('text'));
   }
 
@@ -515,15 +550,15 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
   // are an if/else-if chain in the template, and each `{{#if}}` reads the same
   // getter its content does, so a blank one falls through to the next candidate
   // instead of winning the chain and rendering nothing perceivable.
-  get linkButton(): string | undefined {
+  private get linkButton(): string | undefined {
     return presentString(this.opt('linkButton'));
   }
 
-  get openLink(): string | undefined {
+  private get openLink(): string | undefined {
     return presentString(this.opt('openLink'));
   }
 
-  get openButton(): string | undefined {
+  private get openButton(): string | undefined {
     return presentString(this.opt('openButton'));
   }
 
@@ -534,47 +569,47 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
   // 2.1.2 trap the enumeration exists to close. One getter feeds BOTH the
   // enumeration and the render condition, so the two cannot disagree about
   // whether the button exists.
-  get cancelButton(): string | undefined {
+  private get cancelButton(): string | undefined {
     return presentString(this.opt('cancelButton'));
   }
 
-  get confirmButton(): string | undefined {
+  private get confirmButton(): string | undefined {
     return presentString(this.opt('confirmButton'));
   }
 
-  get closeOnEscape(): boolean {
+  private get closeOnEscape(): boolean {
     return this.opt('closeOnEscape') ?? true;
   }
 
-  get closeOnCancel(): boolean {
+  private get closeOnCancel(): boolean {
     return this.opt('closeOnCancel') ?? true;
   }
 
-  get closeOnConfirm(): boolean {
+  private get closeOnConfirm(): boolean {
     return this.opt('closeOnConfirm') ?? true;
   }
 
-  get closeOnOutsideClick(): boolean {
+  private get closeOnOutsideClick(): boolean {
     return this.opt('closeOnOutsideClick') ?? true;
   }
 
-  get disableForeground(): boolean {
+  private get disableForeground(): boolean {
     return this.opt('disableForeground') ?? false;
   }
 
-  get disableNativeClose(): boolean {
+  private get disableNativeClose(): boolean {
     return this.opt('disableNativeClose') ?? this.disableForeground;
   }
 
-  get hasCustomKeyboardExit(): boolean {
+  private get hasCustomKeyboardExit(): boolean {
     return this.opt('hasCustomKeyboardExit') ?? false;
   }
 
-  get legacyClassNames(): boolean {
+  private get legacyClassNames(): boolean {
     return this.opt('legacyClassNames') ?? false;
   }
 
-  get disableAnimation(): boolean {
+  private get disableAnimation(): boolean {
     return (
       (this.opt('disableAnimation') ?? false) ||
       this.testingAnimationDisabled ||
@@ -582,15 +617,16 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     );
   }
 
-  get animationState(): string {
+  private get animationState(): string {
     return this.disableAnimation ? 'disable-animation' : '';
   }
 
-  get stateClass(): string {
+  private get stateClass(): string {
     return `remodal-is-${this.state}`;
   }
 
-  get isOpen(): boolean {
+  // Yielded to the block as `m.isOpen`; app code reads `handle.state`.
+  private get isOpen(): boolean {
     // Deliberately includes 'closing' so lazily-rendered content survives the
     // closing animation instead of vanishing the instant close() is called.
     return this.state !== 'closed';
@@ -598,7 +634,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
 
   // --- element capture modifiers ---
 
-  registerDialog = modifier((element: HTMLDialogElement) => {
+  private registerDialog = modifier((element: HTMLDialogElement) => {
     this.dialogElement = element;
     return () => {
       if (this.dialogElement === element) {
@@ -614,7 +650,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     };
   });
 
-  attachOpenButtonTarget = modifier((element: Element) => {
+  private attachOpenButtonTarget = modifier((element: Element) => {
     if (this.openButtonTarget) {
       element.appendChild(this.openButtonTarget);
     }
@@ -625,7 +661,12 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
 
   // --- state machine ---
 
-  open = async (): Promise<this> => {
+  // The four handle operations are bound arrow properties, so a caller can
+  // pass `modal.close` around detached. Each resolves to this same instance,
+  // even when it was vetoed, interrupted or torn down — so a fulfilled open()
+  // can report a `state` other than 'opened'.
+
+  open = async (): Promise<RemodalHandle> => {
     if (this.isDestroying) {
       return this;
     }
@@ -651,7 +692,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     // span many frames, and until the id and the deferred are claimed nothing
     // records that an open is pending — a close() landing in that window would
     // warn about closing an unopened modal and no-op while we opened anyway.
-    const deferred = defer<this>();
+    const deferred = defer<RemodalHandle>();
     this.openDeferred = deferred;
     const runId = ++this.transitionId;
     this.hasOpened = true;
@@ -716,7 +757,36 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     }
   };
 
-  close = async (reason?: CloseReason): Promise<this> => {
+  // Public close supplies no reason; it takes no argument at all, so a DOM
+  // event or a stray value can never be mistaken for one. Confirm and cancel
+  // reach the reason-bearing implementation below directly.
+  close = (): Promise<RemodalHandle> => this.closeWithReason(undefined);
+
+  // `async` so that this — like every handle operation — hands the caller a
+  // promise for BOTH outcomes. As a plain arrow it called `onConfirm`
+  // synchronously, so a throwing callback escaped past the returned promise
+  // entirely and past `confirmAction`'s catch with it.
+  confirm = async (): Promise<RemodalHandle> => {
+    this.observeCallback(this.opt('onConfirm')?.());
+    if (this.closeOnConfirm) {
+      return this.closeWithReason('confirmation');
+    }
+    return this;
+  };
+
+  cancel = async (): Promise<RemodalHandle> => {
+    this.observeCallback(this.opt('onCancel')?.());
+    if (this.closeOnCancel) {
+      return this.closeWithReason('cancellation');
+    }
+    return this;
+  };
+
+  // The close transition. Private because the reason is internal: only
+  // confirm() and cancel() supply one, and @onClose receives it.
+  private async closeWithReason(
+    reason: CloseReason | undefined,
+  ): Promise<RemodalHandle> {
     if (this.state === 'closed') {
       const pendingOpen = this.openDeferred;
       if (pendingOpen) {
@@ -744,7 +814,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
       return this;
     }
 
-    const deferred = defer<this>();
+    const deferred = defer<RemodalHandle>();
     this.closeDeferred = deferred;
     const runId = ++this.transitionId;
     this.pendingCloseReason = reason;
@@ -768,27 +838,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
       }
       deferred.resolve(this);
     }
-  };
-
-  // `async` so that this — like every other public method — hands the caller a
-  // promise for BOTH outcomes. As a plain arrow it called `onConfirm`
-  // synchronously, so a throwing callback escaped past the returned promise
-  // entirely and past `confirmAction`'s catch with it.
-  confirm = async (): Promise<this> => {
-    this.observeCallback(this.opt('onConfirm')?.());
-    if (this.closeOnConfirm) {
-      return this.close('confirmation');
-    }
-    return this;
-  };
-
-  cancel = async (): Promise<this> => {
-    this.observeCallback(this.opt('onCancel')?.());
-    if (this.closeOnCancel) {
-      return this.close('cancellation');
-    }
-    return this;
-  };
+  }
 
   // --- DOM-bound handlers ---------------------------------------------------
   //
@@ -799,29 +849,31 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
   // dropping the brand `domHandler` attaches, which the error-funnel test
   // enumerates the template for.
   //
-  // The handlers also swallow their Event argument where the underlying method
-  // takes one (close's `reason`), so a DOM event can never be mistaken for it.
+  // The handlers also swallow their Event argument, so a DOM event never
+  // reaches a handle operation as an argument.
 
-  openAction = this.domHandler((): unknown => this.open());
+  // The four actions are yielded to the block (`m.closeAction`, …) and are
+  // public there only; on the instance they are as private as the handlers.
+  private openAction = this.domHandler((): unknown => this.open());
 
-  closeAction = this.domHandler((): unknown => this.close());
+  private closeAction = this.domHandler((): unknown => this.close());
 
-  confirmAction = this.domHandler((): unknown => this.confirm());
+  private confirmAction = this.domHandler((): unknown => this.confirm());
 
-  cancelAction = this.domHandler((): unknown => this.cancel());
+  private cancelAction = this.domHandler((): unknown => this.cancel());
 
-  handleOpenClick = this.domHandler((event?: Event): unknown => {
+  private handleOpenClick = this.domHandler((event?: Event): unknown => {
     // Open triggers may render as `<a href="#">`; never navigate.
     event?.preventDefault();
     return this.open();
   });
 
-  handleWrapperMouseDown = this.domHandler((event: Event): void => {
+  private handleWrapperMouseDown = this.domHandler((event: Event): void => {
     this.pressedOnBackdrop =
       event.target === this.dialogElement && !isScrollbarPress(event);
   });
 
-  handleWrapperClick = this.domHandler((event: Event): unknown => {
+  private handleWrapperClick = this.domHandler((event: Event): unknown => {
     // `event.target === dialog` alone is also true when a press that started
     // inside the card is released over the backdrop (the click dispatches on
     // their common ancestor, the dialog) and when the user drags the dialog's
@@ -839,7 +891,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     return undefined;
   });
 
-  handleNativeCancel = this.domHandler((event: Event): unknown => {
+  private handleNativeCancel = this.domHandler((event: Event): unknown => {
     // We own the closing animation, so never let the browser close instantly.
     // (When the window has no history-action activation the `cancel` event is
     // dispatched non-cancelable and the dialog force-closes anyway; the queued
@@ -862,7 +914,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     return undefined;
   });
 
-  handleDialogClose = this.domHandler((): void => {
+  private handleDialogClose = this.domHandler((): void => {
     if (this.isDestroying || this.state === 'closed') {
       return;
     }
@@ -1001,7 +1053,7 @@ export default class EmberRemodal extends Component<EmberRemodalSignature> {
     }
     const wasClosed = previous === 'closed';
     const willBeClosed = next === 'closed';
-    this.state = next;
+    this.modalState = next;
     if (wasClosed && !willBeClosed) {
       acquireScrollLock(this);
     } else if (!wasClosed && willBeClosed) {

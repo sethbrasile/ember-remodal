@@ -246,15 +246,22 @@ was shadowing instead of leaving the name unreachable.
 
 ## Promises and state
 
-`open(name, options?)` and `close(name)` return native promises that resolve with
-the modal component once the animation completes, so chaining works:
+`open(name, options?)` and `close(name)` return native promises. Each resolves
+with a handle to that particular rendered modal. Use the handle to open, close,
+confirm or cancel the same modal, even if another modal registers under its name.
 
-```js
-this.remodal
-  .open('wat')
-  .then((modal) => doSomething(modal))
-  .then(() => this.remodal.close('wat'));
+```ts
+import type { RemodalHandle } from 'ember-remodal';
+
+const editor: RemodalHandle = await this.remodal.open('editor');
+await editor.close();
 ```
+
+You can also chain calls: `await this.remodal.open('editor').then(modal => modal.close())`.
+Calling `confirm()` or `cancel()` runs the corresponding callback and honors
+`closeOnConfirm` or `closeOnCancel`. If the callback throws synchronously,
+the direct call rejects. A rejected promise returned by an asynchronous
+callback goes to the addon's existing error reporter.
 
 Both **reject** when no modal is currently rendered under that name, in every
 build. `open()` also rejects if the modal's `<dialog>` never renders or the
@@ -270,7 +277,9 @@ the other two. Without that, `open('x', { ariaLabel: 'Session expired' })`
 followed by `open('x', { title: 'Delete record?' })` would leave the dialog
 displaying one thing and announcing another.
 
-The component exposes a tracked `state` property:
+Read the handle’s tracked, read-only `state` to see where the transition ended.
+A vetoed open, for example, can resolve while the modal is still closed.
+The four states are
 `'closed' | 'opening' | 'opened' | 'closing'`. It is the replacement for 2.x's
 `modal.getState()`, and `m.isOpen` is the same information yielded into the
 template (`true` for anything other than `'closed'`).
