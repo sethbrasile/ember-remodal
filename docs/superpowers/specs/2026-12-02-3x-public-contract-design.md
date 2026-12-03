@@ -1,6 +1,6 @@
 # The ember-remodal 3.x public contract
 
-December 2, 2026 · er-9jj.2 · Draft for Seth's approval
+December 2, 2026 · er-9jj.2 · Approved by Seth at revision `ca958bc`
 
 ## The service result
 

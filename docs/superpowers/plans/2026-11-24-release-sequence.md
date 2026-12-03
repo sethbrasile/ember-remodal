@@ -40,9 +40,9 @@ Seth agreed on December 2 to ship the 3.x public contract in 3.0.0-beta.1. Befor
 | Bead | Work | Size | Effort | Status or prerequisite |
 | --- | --- | --- | --- | --- |
 | er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Agreed December 2, recorded above |
-| er-9jj.2 | Design the 3.x public contract | M | High | Seth selected the five-member handle. The [contract spec](../specs/2026-12-02-3x-public-contract-design.md) awaits approval |
-| er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | After .2 |
-| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | After .2 |
+| er-9jj.2 | Design the 3.x public contract | M | High | Closed. Seth approved the [contract spec](../specs/2026-12-02-3x-public-contract-design.md) at `ca958bc` |
+| er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | [Implementation plan](2026-12-02-3x-public-contract.md), task 1 |
+| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | [Implementation plan](2026-12-02-3x-public-contract.md), task 2 |
 | er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Complete on `pending/3.0-final` at `e83f93e`. 260 browser tests passed |
 | er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Shim update at `1028bc8` clears all three production advisories. Recheck after approved integration and obtain approval for residual dev-only dismissals |
 | er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Once Seth names an app |
