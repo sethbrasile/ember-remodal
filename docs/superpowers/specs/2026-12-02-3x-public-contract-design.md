@@ -16,6 +16,8 @@ export interface RemodalHandle {
 }
 ```
 
+The published declarations use TypeScript's erased `this: void` parameter on each operation so a caller can detach and invoke it. Each operation still takes zero arguments.
+
 Both service methods resolve to this handle. Keep their names, optional arguments, defaults, native promise behavior and rejection for an unregistered name. A handle stays bound to its rendered instance even when a newer modal registers under the same name. Successive calls on that instance resolve to the same object. Its tracked state is live through all four phases. Preserve settlement on veto, interruption and teardown. A fulfilled open can therefore have a state other than `opened`.
 
 Direct confirm and cancel invoke the corresponding callback and honor the existing close option. A synchronous callback throw can be caught by awaiting the direct call. A later rejection from an async callback follows the existing error-reporting path. A plain close supplies no reason. Confirm and cancel supply their respective close reasons internally. Keep the existing callback signatures, yielded actions and DOM error handling.

@@ -285,7 +285,7 @@ module('Rendering | ember-remodal | confirm and cancel', function (hooks) {
         assert.deepEqual(events, [callback, `close:${reason}`]);
       });
 
-      test(`${operation}() with @${closeOption}={{false}} fires @${callback} but keeps the modal open`, async function (assert) {
+      test(`${operation}() with ${closeOption} set to false fires ${callback} but keeps the modal open`, async function (assert) {
         const service = lookupService(this);
         const events: string[] = [];
         const handleCallback = () => events.push(callback);

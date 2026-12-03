@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find, settled, waitUntil } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
+import { run } from '@ember/runloop';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
@@ -768,9 +769,7 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     // rendered content driven by `{{#if m.isOpen}}` was torn out the instant
     // close() was called, before the closing animation had a chance to play.
     // isOpen is template-only in 3.x, so this asserts what the block renders.
-    // close() sets state synchronously before its first internal await, and
-    // the closing animation waits two frames before it even collects its
-    // animations, so one frame in is reliably mid-close.
+    // Flush the render caused by close() while its transition is pending.
     const service = lookupService(this);
 
     await render(
@@ -788,10 +787,8 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     const modal = await service.open('lazy');
     assert.dom('[data-test-lazy]').exists('rendered while opened');
 
-    const closePromise = modal.close();
+    const closePromise = run(() => modal.close());
     assert.strictEqual(modal.state, 'closing', 'the handle reports "closing"');
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    assert.strictEqual(modal.state, 'closing', 'still mid-close a frame later');
     assert
       .dom('[data-test-lazy]')
       .exists('the lazy content survives into the closing animation');

@@ -252,7 +252,7 @@ module('Rendering | remodal service', function (hooks) {
     );
   });
 
-  test('the handle exposes exactly five members, and its state is live and read-only', async function (assert) {
+  test('the handle has four callable operations and live, read-only state', async function (assert) {
     const service = lookupService(this);
 
     await render(

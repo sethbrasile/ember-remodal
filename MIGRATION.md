@@ -167,7 +167,8 @@ Warnings fire once per id, can be silenced and only cover paths exercised.
 2. Service and state. Find service option aliases, named property reads or
    writes (dot, brackets, destructuring, Ember get/set/getPath/setProperties),
    .modal and getState(). Trace the receiver: the handle returned by
-   await open()/close() still supports open(), close() and read-only state. Replace
+   await open()/close() exposes open(), close(), confirm(), cancel() and
+   read-only state. Replace
    service lookups/writes with open(name, opts) or app-owned tracked state.
    Check conditional rendering, duplicate names, route teardown and default
    names; calls for an unrendered name reject. Catch the promise, including
@@ -495,7 +496,7 @@ repro in [#44](https://github.com/sethbrasile/ember-remodal/issues/44) reached
 `remodal.<name>.modal` and called `getState()` on it. Both are gone with the
 library. The replacements:
 
-- **State**: the component has a public tracked `state` property —
+- Read `handle.state` on the handle returned by the service. Its values are
   `'closed' | 'opening' | 'opened' | 'closing'`. In a template, `m.isOpen` is
   the yielded boolean (true for anything other than `'closed'`).
 - **The DOM element**: pass `@dataTestId="my-modal"` and select
@@ -1035,7 +1036,7 @@ force-close behavior. A closed dialog stays in the DOM, so assert on
   modal whose exit the addon did not render.
 - `@legacyClassNames` — the opt-in bridge that re-emits the retired bare class
   tokens.
-- A public tracked `state` property.
+- A live, read-only `state` on the handle returned by the service.
 - **Stacked modals**: opening a modal from within another modal works naturally
   via the top layer, and the scroll lock is reference-counted across them.
 - **`ember-remodal/test-support`**: `setupRemodal`, `resetRemodalScrollLock`,
