@@ -97,10 +97,8 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       <code>remodal-bg</code>
       class to the content you want blurred. While any modal is open, the
       stylesheet blurs it with
-      <code>filter: blur(3px)</code>. Render the modal outside that element: a
-      filter on an ancestor can blur the dialog along with the page. While a
-      modal is open, the filter also turns the blurred element into the
-      containing block for any
+      <code>filter: blur(3px)</code>. The native modal paints in the top layer.
+      The filter makes the blurred element the containing block for an ordinary
       <code>position: fixed</code>
       element inside it, so put the class on your main content rather than on a
       wrapper around a fixed header or widget.</p>
@@ -111,7 +109,7 @@ import themeCssSrc from '#src/styles/ember-remodal.css?highlight';
       <code>html.remodal-is-locked .remodal-bg</code>.</p>
     <DemoExample
       @title="Page blur with remodal-bg"
-      @description="Keep attention on a dialog by blurring the content behind it. Open the dialog: the photo and paragraph blur, and the dialog stays sharp because it sits outside the blurred element."
+      @description="Keep attention on a dialog by blurring the content behind it. Open the dialog: the photo and paragraph blur, and the dialog stays sharp in the top layer."
       @component={{PageBlur}}
       @source={{pageBlurSrc}}
     />

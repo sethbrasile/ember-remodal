@@ -48,13 +48,14 @@ moved onto it. Install with `pnpm add ember-remodal@beta`.
 
 - **Ember >= 5.8 is required**, and the package is a v2 addon (`"type":
 "module"`, `exports`-only entry points). It works in any Embroider/Vite app
-  and in classic builds with `ember-auto-import` 2 or later. Older Ember must
+  and targets classic builds with `ember-auto-import` 2 and webpack 5. See
+  the beta.2 entry for the classic loader fix. Older Ember must
   stay on 2.x.
   (#55, #45, #43)
 - **jQuery, `remodal` and `ember-wormhole` are no longer dependencies.** The
   `m.open` trigger is portaled with Ember's built-in `{{in-element}}`. (#17)
-- **`@glimmer/component` is now a peer dependency** (`>= 1.1.2`). Every app with
-  `ember-source` already satisfies it; only unusual installs need to act.
+- **`@glimmer/component` is now a peer dependency** (`>= 1.1.2`). Check the
+  version resolved by the consuming app.
 - **String action names are gone.** 2.x's four callbacks — `onOpen`, `onClose`,
   `onConfirm`, `onCancel` — take functions now, not `sendAction` strings.
   `@onClose` also receives the close reason (`'confirmation'`, `'cancellation'`
@@ -310,9 +311,8 @@ moved onto it. Install with `pnpm add ember-remodal@beta`.
   APIs exist without `@layer`. See [the browser-support floor in the
   README](README.md#browser-support).
 - **`.remodal-bg` blurring is restored** as
-  `html.remodal-is-locked .remodal-bg { filter: blur(3px) }`. Keep the modal
-  outside the `.remodal-bg` subtree — an ancestor filter can apply to top-layer
-  descendants. (#34)
+  `html.remodal-is-locked .remodal-bg { filter: blur(3px) }`. The native dialog paints
+  in the top layer while the page content blurs. (#34)
 - **`-webkit-text-size-adjust` is restored.** The unprefixed property alone is a
   no-op on the one platform whose text inflation it exists to suppress.
   `-webkit-overflow-scrolling: touch` and the `::-moz-focus-inner` reset were

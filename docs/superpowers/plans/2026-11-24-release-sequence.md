@@ -2,7 +2,9 @@
 
 This is the execution order as of 2026-11-24. It updates the [August implementation plan](2026-08-20-two-step-upgrade-path.md). The [upgrade design](../specs/2026-08-20-two-step-upgrade-path-design.md) and the four owner decisions in the finalized November review govern the migration. The full findings are on this workstation at `/home/seth/dev/ember-remodal/.agents/qc/2026-11-18-deep-review.md`. Run Beads commands from `/home/seth/dev/ember-remodal`, where the live tracker resides.
 
-## Current checkpoint, December 1
+The [3.0.0 final release table](#after-this-plan-300-final) tracks the current beta and the stable release gates.
+
+## December 1 release history
 
 Version 2.18.1 is published on npm `latest`. The public tarball matches the tested artifact at `f7c489e`, and the release tag points to that commit. Both patch beads and their epic are closed. [GitHub Release](https://github.com/sethbrasile/ember-remodal/releases/tag/v2.18.1)
 

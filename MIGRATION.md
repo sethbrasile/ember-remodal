@@ -35,7 +35,7 @@ ENV['ember-remodal'] = Object.assign({}, ENV['ember-remodal'], {
 If you are upgrading, leave the warnings on. Three of them can stay in the
 console after your code is ready:
 
-- `ember-remodal.v3-available` announces the upgrade. Every app logs it.
+- `ember-remodal.v3-available` announces the upgrade. It fires the first time a modal renders with warnings enabled.
 - `ember-remodal.component-via-service` fires when your code calls `open()` or
   `close()` on a modal component directly. Reading the component off the
   service, as in `this.get('remodal.my-modal')`, has to change. Calling
@@ -53,8 +53,8 @@ logs nothing. The string-action and `hashTracking` checks run once, when the
 component is inserted, so options passed later through
 `service.open(name, options)` are not checked.
 
-2.x runs on Ember 3.28 and earlier, and 3.0 needs Ember 5.8 or later, so the
-addon swap and the Ember upgrade land together. While the app is still on 2.19
+The classic 2.x test matrix reaches Ember 3.28.12. If your app is on that
+version or earlier, plan its move to Ember 5.8 or later alongside the addon swap. While the app is still on 2.19
 you can already move to closure actions, `service.open(name, options)` and the
 `data-test-id` selectors, which work in both versions. The `ember-remodal-`
 class hooks, `::backdrop`, the native `<dialog>` selectors and
@@ -141,11 +141,10 @@ every app in the inventory. In a sectioned run:
 
 Check the production requirements before reporting readiness:
 0a. Resolve ember-source for each app from its manifest, workspace overrides
-    and lockfile. Ember 5.8 is the minimum, and 2.x itself only runs on
-    Ember 3.28 and earlier, so an app still on 2.x normally fails this until
-    its Ember upgrade. Also check @glimmer/component >= 1.1.2, v2 addon
-    build support (ember-auto-import 2 or later in a classic ember-cli
-    build) and any strict-resolver service registry. In typed loose
+    and lockfile. Ember 5.8 is the minimum. The highest runtime in the
+    classic 2.x test matrix is Ember 3.28.12. Also check @glimmer/component >= 1.1.2, v2 addon
+    build support (ember-auto-import 2 in the consuming parent and webpack 5 in
+    the host app for classic ember-cli builds) and any strict-resolver service registry. In typed loose
     templates, check Glint's template-registry augmentation.
 0b. Resolve production browser targets, including config/targets.js,
     Browserslist files, shared presets, environment-specific lists and any
@@ -326,7 +325,8 @@ https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md
 
 - **Ember >= 5.8.** Use a build that consumes v2 addons. On a classic v1
   build, the addon's compatibility shim needs `ember-auto-import` 2 in the
-  consuming parent. Older Ember versions must stay on 2.x. The floor is
+  consuming parent and webpack 5 in the host app. Use beta.2 or later for
+  the default classic webpack configuration. Older Ember versions must stay on 2.x. The floor is
   exercised in CI across 5.8, 5.12, 6.4, 6.12, latest, beta and alpha, plus a
   scenario that pins the `@glimmer/component >= 1.1.2` floor against 5.8.
 - **The browser floor is Chrome/Edge 99, Firefox 98, Safari 15.4** — the addon
@@ -346,7 +346,8 @@ https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md
 
 3.0 is in beta. It is published under the `beta` dist-tag, and `latest` stays
 on the 2.x line. `npm view ember-remodal dist-tags` shows what is available:
-step 1 needs 2.19.0 under `latest`, and the install below needs a `beta` entry.
+the explicit `ember-remodal@2.19` install in step 1 selects the classic line,
+and the command below selects the current beta.
 The prompt's audit changes no app code, so you can run it at any point.
 
 ```sh
@@ -832,7 +833,7 @@ Each has an `ember-remodal-`-prefixed replacement in 3.0:
 | `.ember-remodal.outer.button`    | `.ember-remodal.ember-remodal-outer.ember-remodal-button`    |
 | `.invisible.remodal`             | `.ember-remodal-invisible.remodal`                           |
 
-The `remodal-*` names are all untouched: `.remodal`, `.remodal-wrapper`,
+The following classic class names are retained: `.remodal`, `.remodal-wrapper`,
 `.remodal-close`, `.remodal-confirm`, `.remodal-cancel`, `.remodal-bg`,
 `.remodal-is-locked`, `.remodal-is-initialized` and the `remodal-is-*` state
 classes. Most 2.x styling keys off those and needs no change at all.
@@ -935,17 +936,12 @@ ones most likely to be visible in a 2.x app:
   background, so upstream's selector matches nothing here. **If you have 2.x
   CSS keyed on `.remodal-bg.remodal-is-opened`, or on any other
   `.remodal-bg.remodal-is-*` combination, it silently stops matching** — move
-  it to `html.remodal-is-locked .remodal-bg`. Two behavioural notes: the lock
-  class is on `<html>` for as long as _any_ modal is open, so the blur now
-  persists through the closing animation (upstream's had already swapped
-  `remodal-is-opened` for `remodal-is-closing` by then) and across stacked
-  modals; and the `<dialog>` renders in place rather than being moved to the
-  application root, so keep the modal's own markup **outside** the
-  `.remodal-bg` subtree — an ancestor filter can apply to top-layer descendants
-  and would blur the modal along with the page. A filter also makes
-  `.remodal-bg` a containing block for its own `position: fixed` descendants
-  while a modal is open, so scope it to the content you actually want blurred
-  rather than to `<body>` if it contains a fixed nav or widget.
+  it to `html.remodal-is-locked .remodal-bg`. The lock class remains on `<html>` through
+  closing animations and across stacked modals. An ancestor’s blur affects
+  the page content while the native modal paints in the top layer. Ordinary
+  fixed-position descendants of the blurred element use it as their containing
+  block. Keep a fixed nav or widget outside that element if it should remain
+  anchored to the viewport.
 
 ## Testing your upgrade
 
@@ -1011,7 +1007,7 @@ force-close behavior. A closed dialog stays in the DOM, so assert on
 
 ## What stayed the same
 
-- **Every component argument**: `title`, `text`, `confirmButton`,
+- **Retained component arguments**: `title`, `text`, `confirmButton`,
   `cancelButton`, `openButton`, `openLink`, `linkButton`, `name`, `forService`,
   `dataTestId`, `modifier`, `modalClasses`, `buttonClasses`,
   `outerButtonClasses`, `innerButtonClasses`, `openButtonClasses`,
@@ -1032,11 +1028,9 @@ force-close behavior. A closed dialog stays in the DOM, so assert on
   The five callbacks now take part in that resolution too, so
   `@options={{hash onConfirm=this.save}}` and `service.open('x', { onClose })`
   work again.
-- **Promise resolution points**: `open()` and `close()` still resolve with the
-  modal component once the animation finishes — and now they resolve reliably
-  for interrupted and rapid open/close sequences
-  ([#44](https://github.com/sethbrasile/ember-remodal/issues/44)). The promise
-  _type_ changed; see [RSVP](#rsvp-promises--native-promises) above.
+- **Promise timing**. Awaiting a completed open or close still waits for the
+  animation. In 3.x the native promise resolves with a `RemodalHandle`. Use
+  its read-only `state` after an interrupted transition. [Service result](#moving-from-the-beta0-component-type-to-remodalhandle)
 - **CSS class names**: `remodal`, `remodal-wrapper`, the `remodal-is-*` state
   classes, `remodal-is-initialized`, `remodal-close`, `remodal-is-locked`,
   `remodal-bg`, and the `ember-remodal` class itself. (The bare single-word

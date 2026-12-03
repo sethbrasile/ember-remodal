@@ -14,7 +14,7 @@ import EmberRemodal from '#src/components/ember-remodal.gts';
       modal is open.</p>
   </div>
 
-  {{! The modal sits beside remodal-bg, never inside it. }}
+  {{! The trigger sits beside the content that blurs. }}
   <EmberRemodal
     @openButton="Open over blurred content"
     @openButtonClasses="demo-button"

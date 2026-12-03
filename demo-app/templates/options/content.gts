@@ -70,7 +70,7 @@ const ROWS: OptionRow[] = [
     type: 'string',
     default: '—',
     description:
-      'Id (or space-separated ids) of your own markup that names the dialog; outranks ariaLabel and title.',
+      'IDs of your own labelling elements. If none exists, the dialog falls back to ariaLabel or title.',
   },
   {
     name: 'name',

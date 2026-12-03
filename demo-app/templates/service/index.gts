@@ -23,16 +23,14 @@ import serviceMissingSrc from '../../examples/service/service-missing.gts?highli
     and
     <code>remodal.close(name)</code>
     drive it. Both return a
-    <code>Promise&lt;EmberRemodal&gt;</code>
-    that resolves once the animation finishes. Options resolve in precedence
-    order: service overrides passed to
+    <code>Promise&lt;RemodalHandle&gt;</code>
+    for the rendered modal. Await the transition, then read the handle’s state
+    or call open(), close(), confirm() or cancel() on it. Options resolve in
+    precedence order: service overrides passed to
     <code>open()</code>
     win over an
     <code>@options</code>
-    hash, which wins over direct arguments — the same order the component's
-    internal
-    <code>opt()</code>
-    reads from.</p>
+    hash, which wins over direct arguments.</p>
 
   <DemoExample
     @title="Open a named modal"

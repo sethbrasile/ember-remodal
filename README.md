@@ -4,19 +4,15 @@
 
 **[Interactive demo & documentation →](https://sethbrasile.github.io/ember-remodal)**
 
-An intensely usable modal addon for Ember.js — jQuery-free, built on the native
-`<dialog>` element, with the same remodal look and feel.
+This README covers **ember-remodal 3.0 beta**, a TypeScript v2 addon built on
+the browser’s native `<dialog>`. It keeps the classic Remodal theme and uses
+the browser for focus containment, the top layer and Escape handling.
 
-Version 3 is a ground-up rewrite as a v2 addon in TypeScript. The jQuery
-[Remodal](https://github.com/vodkabears/Remodal) library is gone; the browser's
-`<dialog>` element now provides the top layer, focus containment, and Escape
-handling, while the classic remodal theme (dark backdrop, flat white card, 0.3s
-zoom/fade) is ported. The public API — component arguments, yielded buttons, the
-`remodal` service, promise resolution points, and the `remodal-*` CSS classes —
-is preserved, with `.remodal-overlay` the one exception (the overlay is the
-dialog's `::backdrop` now). Upgrading from 2.x? Read the
-[migration guide](MIGRATION.md); changes are listed in the
-[changelog](CHANGELOG.md).
+**2.19.0 is the current stable release.** Its jQuery-based addon adds console
+warnings to help you prepare for 3.0. See the [2.19.0 documentation](https://github.com/sethbrasile/ember-remodal/blob/2.x/README.md)
+for the classic API. To move to 3.0, follow the [migration guide](https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md)
+for callback, service and styling changes. The [changelog](https://github.com/sethbrasile/ember-remodal/blob/master/CHANGELOG.md)
+lists changes between betas.
 
 ## Contents
 
@@ -45,10 +41,10 @@ dialog's `::backdrop` now). Upgrading from 2.x? Read the
 
 ## Compatibility
 
-| ember-remodal | Ember                                                                                |
-| ------------- | ------------------------------------------------------------------------------------ |
-| 3.x           | Ember >= 5.8 — any Embroider/Vite app, or classic builds with `ember-auto-import` 2+ |
-| 2.x           | Legacy line for older Ember (classic builds, jQuery-based) — no longer maintained    |
+| ember-remodal | Ember                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| 3.x           | Ember >= 5.8 with v2 addon support. Classic builds require `ember-auto-import` 2 and webpack 5 |
+| 2.x           | Classic jQuery addon. The 2.19.0 release was tested on hosts from Ember 2.3.2 through 3.28.12  |
 
 The 5.8 floor is exercised in CI: the `@embroider/try` matrix runs 5.8, 5.12,
 6.4, 6.12, `latest`, `beta` and `alpha`, plus a `glimmer-component-1.1.2`
@@ -63,8 +59,9 @@ a floating-dependency job.
 | Firefox      | 98                   |
 | Safari       | 15.4 (macOS and iOS) |
 
-All three landed in the first quarter of 2022. There is no polyfill path and no
-graceful degradation: below these versions the modal does not open.
+These minimums cover both the native dialog and its theme. The addon ships no
+polyfills. A browser with dialog support but no CSS cascade layers can open
+the dialog without the theme.
 
 The floor is set by three hard requirements, and different ones bind on
 different engines:
@@ -108,7 +105,7 @@ way. `ember install ember-remodal` installs the 2.x line.)
 
 **Upgrading from 2.x?** Install `ember-remodal@2.19`, fix what its warnings
 report, then run the readiness audit and move to 3.0 — see
-[The two-step upgrade path](MIGRATION.md#the-two-step-upgrade-path).
+[The two-step upgrade path](https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md#the-two-step-upgrade-path).
 
 The theme is imported by the component, so there is nothing to add to your
 build. If you want to control when it loads, import it yourself:
@@ -383,7 +380,7 @@ rather than winning the chain.
 
 ## Callbacks
 
-Function arguments (in 2.x these were string action names):
+Function arguments (2.x also accepted string action names):
 
 | Argument        | Called                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------- |
@@ -398,7 +395,7 @@ an `{{#if}}` flipping — so cleanup keyed on it runs in that case too.
 
 ## Styling and theming
 
-The classic remodal class names are all preserved: `remodal`, `remodal-wrapper`,
+The theme retains these classic Remodal class names: `remodal`, `remodal-wrapper`,
 `remodal-close`, `remodal-confirm`, `remodal-cancel`, `remodal-is-locked`,
 `remodal-bg`, `remodal-is-initialized`, and the state classes
 `remodal-is-opening` / `-opened` / `-closing` / `-closed`.
@@ -408,7 +405,7 @@ The classic remodal class names are all preserved: `remodal`, `remodal-wrapper`,
 `.remodal-bg` — so upstream Remodal's documented background hook,
 `.remodal-bg.remodal-is-opened`, matches nothing here. The port re-expresses it
 as `html.remodal-is-locked .remodal-bg`; see
-[the migration note](MIGRATION.md#the-rest-of-the-theme) if you have 2.x CSS
+[the migration note](https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md#the-rest-of-the-theme) if you have 2.x CSS
 keyed on the upstream form. `remodal-is-locked` is on `<html>` for as long as
 any modal is open, so it also covers the closing animation, where upstream's
 `remodal-is-opened` had already been swapped for `remodal-is-closing`.
@@ -418,26 +415,22 @@ applied automatically. It is not a pixel-for-pixel copy: it deviates from
 upstream in eleven places, all for accessibility, layout correctness or cascade
 safety, and each one is revertible from your own stylesheet. The canonical,
 machine-checked list is the deviation registry in
-[CHANGELOG.md](CHANGELOG.md#deliberate-deviations-from-upstream-remodal) — the
+[CHANGELOG.md](https://github.com/sethbrasile/ember-remodal/blob/master/CHANGELOG.md#deliberate-deviations-from-upstream-remodal) — the
 header comment of `src/styles/ember-remodal.css` summarises it, and
 `pnpm verify:css-deviations` fails if any registry entry has no test that would
 notice its loss.
 
 Apply `remodal-bg` to the page content you want blurred while a modal is open.
-Two caveats, both new in 3.0. The `<dialog>` renders where you invoke the
-component rather than being moved to the application root, so keep the modal
-outside the `.remodal-bg` subtree — an ancestor filter can apply to top-layer
-descendants and would blur the modal along with the page. And a filter makes
-`.remodal-bg` a containing block for its own `position: fixed` descendants for
-as long as any modal is open, so a fixed nav or chat widget inside that subtree
-repositions and clips against it until the last modal closes. Scope
-`remodal-bg` to the content you actually want blurred rather than to `<body>`
-if that matters to you.
+The dialog stays in the component’s DOM subtree, but `showModal()` paints it
+in the browser’s top layer, outside an ancestor’s blur. The filter on
+`.remodal-bg` does change the containing block of ordinary fixed-position
+descendants. Put fixed headers or chat widgets outside the blurred container
+if they should stay anchored to the viewport.
 
 ### The cascade contract: `@layer ember-remodal`
 
-The whole stylesheet ships inside `@layer ember-remodal`. Unlayered author CSS
-beats layered author CSS **regardless of specificity or source order**, so any
+The whole stylesheet ships inside `@layer ember-remodal`. Normal unlayered author declarations
+beat normal layered author declarations **regardless of specificity or source order**, so any
 declaration of yours wins over the addon's without a specificity fight — which
 matters because the theme ships as a side-effect import whose bundle position
 the addon cannot control. `.remodal { padding: 0 }` in your own stylesheet
@@ -450,8 +443,9 @@ Two consequences worth knowing:
   `!important` beats an unlayered one, so the stylesheet's two deliberate
   `!important` declarations (the close glyph's `font-family`, and
   `visibility: visible` on the `@disableForeground` card) are not overridable
-  by a plain `!important` of yours. Put your override in a layer of your own
-  declared after `ember-remodal` if you need to win one of those two.
+  by a plain `!important` of yours. To override either, declare your layer before
+  `ember-remodal` in the initial layer order and mark the override important.
+  The [migration guide](https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md#breaking-the-stylesheet-ships-inside-layer-ember-remodal) shows the CSS.
 - **An engine with no `@layer` support gets no theme at all** — not an
   unlayered fallback. An unrecognised at-rule is discarded together with its
   block, so every rule in the sheet goes with it, and no unlayered copy is
@@ -491,7 +485,7 @@ replacement, matching the `ember-remodal-invisible` hook:
 | Frameless card (`@disableForeground`) | `.ember-remodal-invisible.remodal`                           |
 | Overlay (2.x: `.remodal-overlay`)     | `dialog.remodal-wrapper::backdrop`                           |
 
-The `remodal-*` hooks are unchanged: `.remodal`, `.remodal-wrapper`,
+These `remodal-*` hooks are retained: `.remodal`, `.remodal-wrapper`,
 `.remodal-close`, `.remodal-confirm`, `.remodal-cancel`, `.remodal-bg`,
 `.remodal-is-locked`, `.remodal-is-initialized` and the `remodal-is-*` state
 classes.
@@ -512,16 +506,14 @@ If you have 2.x CSS keyed on the bare tokens and cannot update it right now,
 `service.open()`) re-emits every one of them alongside the namespaced hooks.
 It is opt-in per modal, and it re-opens the collisions it exists to work
 around, so treat it as a migration bridge rather than a setting. See
-[MIGRATION.md](MIGRATION.md#theme-changes).
+[MIGRATION.md](https://github.com/sethbrasile/ember-remodal/blob/master/MIGRATION.md#theme-changes).
 
 ### Theming with custom properties
 
-Every colour in the theme is a CSS custom property, declared on `:where(html)`.
-That selector carries **zero specificity**, so any declaration of yours wins
-regardless of stylesheet order — which matters, because the theme ships as a
-side-effect import whose position in your bundle the addon cannot control. It is
-also the only route to `::backdrop` from a class on the card: `@modalClasses`
-lands inside the dialog, and `::backdrop` inherits only from the dialog itself.
+The theme declares its palette as CSS custom properties on `:where(html)` in
+the `ember-remodal` layer. Set them on `:root` in your unlayered app CSS for
+site-wide defaults, or on the card to style its contents. To target a single
+backdrop, use `@modifier` to put a class on the dialog itself.
 
 | Property                                      | Default                 |
 | --------------------------------------------- | ----------------------- |
@@ -544,13 +536,12 @@ lands inside the dialog, and `::backdrop` inherits only from the dialog itself.
 
 **`--ember-remodal-overlay` is the one property with a caveat.** It is consumed
 inside `dialog.remodal-wrapper::backdrop`, and a `::backdrop` inherits from its
-originating element only in newer engines — the stylesheet records Chrome 122+
-as where the addon confirmed it, and the browser matrix beyond that has not
-been measured here. Every `var()` in the sheet therefore carries its default as
+originating element starting in Chrome/Edge 122, Firefox 120 and Safari 17.4.
+See [browser compatibility data for backdrop inheritance](https://github.com/mdn/browser-compat-data/blob/main/css/selectors/backdrop.json). Every `var()` in the sheet therefore carries its default as
 an inline fallback, so an engine that does not inherit into `::backdrop` still
 paints the built-in overlay colour; what it will not pick up is _your_ override.
-If you must be certain of the overlay colour everywhere, declare it on the
-dialog directly — that is what `demo-app/styles/demo-midnight.css` does for `demo-midnight`:
+If you must be certain of the overlay colour everywhere, set the background on the
+dialog’s `::backdrop` directly — that is what `demo-app/styles/demo-midnight.css` does for `demo-midnight`:
 
 ```css
 dialog.remodal-wrapper.my-theme::backdrop {
@@ -584,9 +575,8 @@ say otherwise. Opting in is one media query:
 
     /* Re-pair confirm and cancel. The defaults are dark fills chosen against a
        WHITE card: on #1b1f2a, #2e7d32 measures 3.21:1 and #c62828 only 2.93:1,
-       under the 3:1 non-text floor (WCAG 1.4.11) that makes a button's shape
-       perceivable at all. Light fills with a dark label invert cleanly — and
-       they are upstream Remodal's own colours. */
+       so only the cancel fill falls below 3:1 against this card. The light
+       fills below give both buttons more contrast against the dark card. */
     --ember-remodal-button-color: #10131a;
     --ember-remodal-confirm-background: #66bb6a; /* 6.96:1 vs card, 7.86:1 label */
     --ember-remodal-confirm-background-hover: #81c784;
@@ -859,11 +849,11 @@ filtered by id with `registerWarnHandler`.
 The interactive demo and documentation site linked at the top of this file is
 `demo-app/`. `pnpm start` runs it locally; `pnpm build:demo` builds it to
 `dist-demo/`. It deploys to GitHub Pages from `master` via
-[`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml).
+[`.github/workflows/deploy-demo.yml`](https://github.com/sethbrasile/ember-remodal/blob/master/.github/workflows/deploy-demo.yml).
 
 ## Contributing
 
-See the [Contributing](CONTRIBUTING.md) guide for details.
+See the [Contributing](https://github.com/sethbrasile/ember-remodal/blob/master/CONTRIBUTING.md) guide for details.
 
 - `pnpm install` — install dependencies
 - `pnpm start` — serve the demo app (Vite prints the URL; http://localhost:5173

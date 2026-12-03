@@ -133,10 +133,9 @@
   }
 
   /* Page blur while a modal is open — upstream's `.remodal-bg` hook, restored.
-     Apply `remodal-bg` to the page content you want blurred. Keep the modal
-     itself outside that subtree: ancestor filters can apply to top-layer
-     descendants, which would blur the modal along with the page. A filter also
-     makes `.remodal-bg` a containing block for its own `position: fixed`
+     Apply `remodal-bg` to the page content you want blurred. The native modal paints
+     in the top layer. The filter makes `.remodal-bg` a containing block for
+     ordinary `position: fixed`
      descendants for as long as a modal is open — see the README. */
   html.remodal-is-locked .remodal-bg {
     filter: blur(3px);

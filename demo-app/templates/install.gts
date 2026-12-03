@@ -25,7 +25,8 @@ declare module '@glint/environment-ember-loose/registry' {
       <li><strong>Ember &gt;= 5.8.</strong>
         Works in any Embroider/Vite app, and in classic builds with
         <code>ember-auto-import</code>
-        2 or later. Older Ember versions must stay on the 2.x line.</li>
+        2 and webpack 5 in the host app. Use beta.2 or later for the default
+        classic webpack build. Older Ember versions must stay on the 2.x line.</li>
       <li><strong>Browser floor: Chrome/Edge 99, Firefox 98, Safari 15.4</strong>
         — the addon needs
         <code>dialog.showModal()</code>
@@ -41,9 +42,9 @@ declare module '@glint/environment-ember-loose/registry' {
         <code>in-element</code>
         helper.</li>
       <li><code>@glimmer/component</code>
-        is now a peer dependency (<code>&gt;= 1.1.2</code>). Every app with
-        <code>ember-source</code>
-        already has it.</li>
+        is a peer dependency. Check that your app resolves version
+        <code>1.1.2</code>
+        or later.</li>
       <li>Published as a v2 addon, auto-discovered by ember-cli/Embroider.</li>
     </ul>
   </section>

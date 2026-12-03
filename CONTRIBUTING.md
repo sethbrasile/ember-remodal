@@ -1,30 +1,30 @@
 # How To Contribute
 
-ember-remodal 3.x is a [v2 addon](https://rfcs.emberjs.com/id/0507-embroider-v2-addon-format/):
+ember-remodal 3.x is a [v2 addon](https://github.com/embroider-build/embroider/blob/main/docs/v2-faq.md):
 the build is rollup + `@embroider/addon-dev`, the demo app and the test suite are
 served by Vite, and the suite runs under testem. There is no ember-cli in the
 development loop.
 
 ## Installation
 
-- `git clone <repository-url>`
+- `git clone https://github.com/sethbrasile/ember-remodal.git`
 - `cd ember-remodal`
 - `pnpm install`
 
-pnpm is required — the version is pinned in `package.json#packageManager`, and CI
+CI uses Node 22. pnpm is required — the version is pinned in `package.json#packageManager`, and CI
 installs with `--frozen-lockfile`.
 
 ## Repository layout
 
-| Path                | What it is                                                     |
-| ------------------- | -------------------------------------------------------------- |
-| `src/`              | The addon itself. Everything published lives here              |
-| `src/test-support/` | The published `ember-remodal/test-support` entry point         |
-| `src/styles/`       | The ported Remodal theme, imported by the component            |
-| `tests/`            | The test suite (rendering + unit), run against the built addon |
-| `demo-app/`         | The Vite-served demo application                               |
-| `scripts/`          | Build, lint and release helpers — see below                    |
-| `.try.mjs`          | The `@embroider/try` compatibility scenarios CI runs           |
+| Path                | What it is                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `src/`              | Addon source. The tarball also includes built JS, declarations and the classic shim |
+| `src/test-support/` | The published `ember-remodal/test-support` entry point                              |
+| `src/styles/`       | The ported Remodal theme, imported by the component                                 |
+| `tests/`            | The test suite (rendering + unit), run against the built addon                      |
+| `demo-app/`         | The Vite-served demo application                                                    |
+| `scripts/`          | Build, lint and release helpers — see below                                         |
+| `.try.mjs`          | The `@embroider/try` compatibility scenarios CI runs                                |
 
 `scripts/` holds `link-self.mjs` (used by `pnpm test`),
 `check-declaration-deps.mjs` (used by `lint:publish`),
@@ -59,7 +59,7 @@ service and test helpers. The installed-tarball gate loads all three classic
 re-exports from their physical targets in `ember-addon.app-js`. A
 cold `pnpm install && pnpm test` therefore works with no extra steps.
 
-Every rendering module calls `setupRemodal(hooks)` from the addon's own
+Rendering modules that exercise the addon call `setupRemodal(hooks)` from its
 test-support entry point. The scroll lock is module-level state that lives outside
 `#ember-testing`, and that hook is what keeps a leak from cascading through the
 rest of the run.
@@ -79,13 +79,10 @@ by some mutation. That is why a twelfth deviation cannot be added without a test
 that would notice its loss — and why those markers and the numbered entries
 between them should not be reformatted without re-running the script.
 
-It is a release gate, not a per-commit one: 26 mutations at a rebuild plus a
-full suite each, roughly ten minutes serialised. `.github/workflows/css-mutation-corpus.yml`
+It is a release gate, not a per-commit one: 26 mutations at a rebuild plus the
+theme tests each, roughly ten minutes serialised. `.github/workflows/css-mutation-corpus.yml`
 runs it on `workflow_dispatch` and on `v*` tag pushes rather than on every push.
-Note that GitHub only registers a `workflow_dispatch` trigger once the workflow
-file exists on the default branch, so the manual button does not appear for this
-workflow until the branch adding it is merged; run the script locally until
-then.
+The workflow is available from the Actions tab on `master`.
 
 Touched `src/styles/` or `tests/rendering/ember-remodal-theme-test.gts`? Run it
 before you push.
@@ -116,16 +113,9 @@ virtual ids by suffix regardless of the `\0` prefix.
 - `.github/workflows/deploy-demo.yml` runs that build and deploys
   `dist-demo/` to GitHub Pages on every push to `master`, and on
   `workflow_dispatch`.
-- **One-time setup, not automated:** GitHub Pages must be switched to
-  Actions-based deployment before the workflow's first run can succeed —
-  repo **Settings → Pages → Build and deployment → Source → "GitHub
-  Actions"**. Until that is set, `deploy-demo.yml` will fail at the
-  `actions/deploy-pages` step.
-- The repo previously deployed the demo from a `gh-pages` branch (the 2.x
-  demo, via `ember-cli-github-pages`). That branch is stale once
-  `deploy-demo.yml` lands and can be deleted, but doing so is a remote
-  branch delete and is left as a separate, deliberate decision rather than
-  something this workflow does automatically.
+- GitHub Pages uses **GitHub Actions** as its deployment source. The old
+  `gh-pages` branch contains the classic demo. The current site is built from
+  `demo-app/` on `master`.
 
 ## Compatibility scenarios
 
@@ -135,16 +125,18 @@ floor against Ember 5.8, since every other scenario leaves it at the repo's
 `^2.0.0`), `ember-lts-5.8`, `ember-lts-5.12`, `ember-lts-6.4`, `ember-lts-6.12`,
 `ember-latest`, `ember-beta` and `ember-alpha`. The first three set
 `ENABLE_COMPAT_BUILD` and build through `@embroider/compat`; 6.4 and up build
-natively. To reproduce one locally:
+natively. To reproduce the 5.12 scenario in a disposable checkout:
 
 ```sh
 pnpm exec try list
 pnpm exec try apply ember-lts-5.12
 pnpm install --no-lockfile
-pnpm test
+ENABLE_COMPAT_BUILD=true pnpm test
 ```
 
-`pnpm exec try apply` rewrites `package.json`, so revert it when you are done.
+`try apply` rewrites `package.json`. For this scenario it also writes
+`ember-cli-build.cjs` and `config/optional-features.json`. CI supplies the
+scenario’s environment separately when running the tests.
 
 ## Further reading
 
