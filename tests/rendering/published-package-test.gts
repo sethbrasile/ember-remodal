@@ -3,18 +3,24 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import PublishedDefault, {
   EmberRemodal as PublishedNamed,
-  ErButton as PublishedErButton,
-  RemodalService as PublishedService,
+  ErButton as PublishedRootButton,
+  RemodalService as PublishedRootService,
 } from 'ember-remodal';
 import PublishedComponent from 'ember-remodal/components/ember-remodal';
-import AppTreeComponent from 'ember-remodal/_app_/components/ember-remodal';
-import { setupRemodal as publishedSetupRemodal } from 'ember-remodal/test-support';
+import PublishedButton from 'ember-remodal/components/ember-remodal/er-button';
+import PublishedService from 'ember-remodal/services/remodal';
+import {
+  resetRemodalScrollLock as publishedResetScrollLock,
+  setRemodalAnimationDisabled as publishedSetAnimationDisabled,
+  setupRemodal as publishedSetupRemodal,
+} from 'ember-remodal/test-support';
 import SourceComponent from '#src/components/ember-remodal.gts';
 import SourceService from '#src/services/remodal.ts';
+import { scrollLockState as sourceScrollLockState } from '#src/-private/shared-state.ts';
 
 // Imported by PACKAGE NAME on purpose. Every other test in this suite reaches
 // for `#src/*`, which is why nothing here exercised `package.json#exports`, the
-// `dist/_app_/*` classic re-exports, or the `keepAssets` CSS emission — the gap
+// the built component and the public helper state together — the gap
 // that let a published-declarations bug survive a fully green local run.
 //
 // `node_modules/ember-remodal` is a symlink created by scripts/link-self.mjs,
@@ -46,29 +52,26 @@ module('Rendering | the published package surface', function (hooks) {
     );
   });
 
-  test('the root entry point re-exports the same modules as its subpaths', function (assert) {
+  test('the root entry point re-exports the same classes as the deep entries', function (assert) {
     assert.strictEqual(
       PublishedDefault,
       PublishedComponent,
-      'the default export is the component reached through the "./*" subpath',
+      'the root default is ember-remodal/components/ember-remodal',
     );
     assert.strictEqual(
       PublishedNamed,
       PublishedComponent,
       'and so is the named EmberRemodal export',
     );
-    assert.ok(PublishedErButton, 'ErButton is exported');
-    assert.ok(PublishedService, 'RemodalService is exported');
-  });
-
-  test('the dist/_app_ re-export used by classic resolvers points at the real component', function (assert) {
-    // `package.json#ember-addon.app-js` maps the app-tree paths to these files,
-    // and each one re-exports by package name — so this resolves through
-    // `exports` twice.
     assert.strictEqual(
-      AppTreeComponent,
-      PublishedComponent,
-      'the app-tree re-export is the same module the addon exports',
+      PublishedRootButton,
+      PublishedButton,
+      'the root ErButton is ember-remodal/components/ember-remodal/er-button',
+    );
+    assert.strictEqual(
+      PublishedRootService,
+      PublishedService,
+      'the root RemodalService is ember-remodal/services/remodal',
     );
   });
 
@@ -90,4 +93,83 @@ module('Rendering | the published package surface', function (hooks) {
     await click('[data-test-id="nativeClose"]');
     assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-closed');
   });
+
+  test('resetRemodalScrollLock releases the lock the built component holds', async function (assert) {
+    // Two modals, because removing the class alone would pass even if the
+    // helper and the component kept separate holder sets. Only a SHARED reset
+    // empties the component's own set, so the next open is the 0 → 1 edge that
+    // engages the lock again.
+    await render(
+      <template>
+        <PublishedComponent data-test-a @openButton="Open A" @title="A" />
+        <PublishedComponent data-test-b @openButton="Open B" @title="B" />
+      </template>,
+    );
+
+    await click('[data-test-a] [data-test-id="openButton"]');
+    assert
+      .dom(document.documentElement)
+      .hasClass('remodal-is-locked', 'the built component acquired the lock');
+    assert.strictEqual(
+      sourceScrollLockState().holders,
+      0,
+      'in the built copy of the state, not the #src one',
+    );
+
+    publishedResetScrollLock();
+    assert
+      .dom(document.documentElement)
+      .doesNotHaveClass('remodal-is-locked', 'the published reset released it');
+    assert.strictEqual(document.body.style.paddingRight, '');
+
+    await click('[data-test-b] [data-test-id="openButton"]');
+    assert
+      .dom(document.documentElement)
+      .hasClass(
+        'remodal-is-locked',
+        "the reset emptied the component's holders, so the next open locked again",
+      );
+
+    await click('[data-test-b] [data-test-id="nativeClose"]');
+    assert
+      .dom(document.documentElement)
+      .doesNotHaveClass('remodal-is-locked', 'closing the holder releases it');
+
+    // A was dropped by the reset; closing it must neither relock nor throw.
+    await click('[data-test-a] [data-test-id="nativeClose"]');
+    assert.dom(document.documentElement).doesNotHaveClass('remodal-is-locked');
+    assert.strictEqual(document.body.style.paddingRight, '');
+  });
+
+  test('setRemodalAnimationDisabled switches the built component', async function (assert) {
+    publishedSetAnimationDisabled(true);
+    await render(<template><PublishedComponent @title="Fast" /></template>);
+    assert
+      .dom('[data-test-id="modalWrapper"]')
+      .hasClass('disable-animation', 'the built component read the switch');
+    // setupRemodal's afterEach turns it back off; this keeps the test
+    // self-contained even if that hook changes.
+    publishedSetAnimationDisabled(false);
+  });
 });
+
+module(
+  'Rendering | the published package surface | setupRemodal({ disableAnimation: true })',
+  function (hooks) {
+    setupRenderingTest(hooks);
+    publishedSetupRemodal(hooks, { disableAnimation: true });
+
+    test('the setup option reaches both rendered animation targets', async function (assert) {
+      await render(
+        <template>
+          <PublishedComponent @openButton="Open" @title="Fast" />
+        </template>,
+      );
+      assert.dom('[data-test-id="modalWrapper"]').hasClass('disable-animation');
+      assert.dom('[data-test-id="modalWindow"]').hasClass('disable-animation');
+      await click('[data-test-id="openButton"]');
+      assert.dom('[data-test-id="modalWindow"]').hasClass('remodal-is-opened');
+      await click('[data-test-id="nativeClose"]');
+    });
+  },
+);

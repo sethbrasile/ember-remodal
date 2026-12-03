@@ -18,6 +18,11 @@ import {
   type RegistryEntry,
   type RemodalHandle,
 } from '../-private/registry.ts';
+import {
+  acquireScrollLock,
+  isTestSupportAnimationDisabled,
+  releaseScrollLock,
+} from '../-private/shared-state.ts';
 import ErButton from './ember-remodal/er-button.gts';
 import '../styles/ember-remodal.css';
 
@@ -141,8 +146,8 @@ function nextTick(): Promise<void> {
 // Brand attached by `EmberRemodal#domHandler`, the factory every DOM-bound
 // handler is produced by. Registered with `Symbol.for` rather than kept
 // module-local so a test can enumerate the template's bindings and assert each
-// one carries it, without the component exporting a testing seam that the
-// package's `"./*"` entry would make semver-visible.
+// one carries it, without the component exporting a testing seam from its
+// public module.
 const DOM_HANDLER = Symbol.for('ember-remodal:dom-handler');
 
 function documentIsHidden(): boolean {
@@ -188,87 +193,9 @@ function isScrollbarPress(event: Event): boolean {
 const MISSING_DIALOG_MESSAGE =
   'ember-remodal: "open" was called, but the modal\'s <dialog> element never rendered, so there is nothing to open.';
 
-// Shared scroll-lock bookkeeping so multiple simultaneously-open modals
-// only lock/unlock the document once. The set tracks which modal instances
-// currently hold the lock; the document locks on 0 → 1 and unlocks on 1 → 0.
-const lockHolders = new Set<object>();
-let savedBodyPaddingRight: string | null = null;
-
-// Flipped by `setupRemodal` from `ember-remodal/test-support`. A module-level
-// flag is the only mechanism that works in a strict-resolver v2 app, where
-// `config:environment` is not a resolvable registration at all (see
-// resolveTestingAnimationDisabled, which remains the classic-resolver path).
-let testSupportAnimationDisabled = false;
-
-/**
- * Not part of the supported API: the seam `ember-remodal/test-support` uses.
- * Everything below mutates or reads module-level state that lives outside any
- * component instance (and outside `#ember-testing`), which is precisely why a
- * test suite needs a way to read and reset it.
- */
-export function setAnimationDisabledForTesting(disabled: boolean): void {
-  testSupportAnimationDisabled = disabled;
-}
-
-export interface ScrollLockState {
-  /** How many modal instances currently believe they hold the lock. */
-  holders: number;
-  /** Whether the document element is actually carrying the lock class. */
-  locked: boolean;
-  bodyPaddingRight: string;
-}
-
-export function scrollLockStateForTesting(): ScrollLockState {
-  return {
-    holders: lockHolders.size,
-    locked:
-      typeof document !== 'undefined' &&
-      document.documentElement.classList.contains('remodal-is-locked'),
-    bodyPaddingRight:
-      typeof document === 'undefined' ? '' : document.body.style.paddingRight,
-  };
-}
-
-export function resetScrollLockForTesting(): void {
-  const wasHeld = lockHolders.size > 0;
-  lockHolders.clear();
-  if (typeof document === 'undefined') {
-    savedBodyPaddingRight = null;
-    return;
-  }
-  document.documentElement.classList.remove('remodal-is-locked');
-  // Only touch the inline style when this module is the reason it is set:
-  // `savedBodyPaddingRight` is non-null exactly while a lock is (or was
-  // wrongly left) held, and holds whatever the page had before we locked.
-  if (wasHeld || savedBodyPaddingRight !== null) {
-    document.body.style.paddingRight = savedBodyPaddingRight ?? '';
-  }
-  savedBodyPaddingRight = null;
-}
-
-function acquireScrollLock(holder: object): void {
-  const wasEmpty = lockHolders.size === 0;
-  lockHolders.add(holder);
-  if (wasEmpty) {
-    // Measure before locking: overflow-hidden removes the scrollbar.
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    savedBodyPaddingRight = document.body.style.paddingRight;
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    document.documentElement.classList.add('remodal-is-locked');
-  }
-}
-
-function releaseScrollLock(holder: object): void {
-  const removed = lockHolders.delete(holder);
-  if (removed && lockHolders.size === 0) {
-    document.documentElement.classList.remove('remodal-is-locked');
-    document.body.style.paddingRight = savedBodyPaddingRight ?? '';
-    savedBodyPaddingRight = null;
-  }
-}
+// The scroll lock and the test-support animation switch are module-level state
+// shared with `ember-remodal/test-support`; both live in
+// `-private/shared-state.ts`, so this public module exports neither.
 
 // The accname algorithm trims and collapses whitespace, so " " names nothing:
 // it produces an <h2> with no perceivable text, an aria-labelledby pointing at
@@ -613,7 +540,7 @@ export default class EmberRemodal
     return (
       (this.opt('disableAnimation') ?? false) ||
       this.testingAnimationDisabled ||
-      testSupportAnimationDisabled
+      isTestSupportAnimationDisabled()
     );
   }
 

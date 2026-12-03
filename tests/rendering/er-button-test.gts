@@ -2,7 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find } from '@ember/test-helpers';
 import ErButton from '#src/components/ember-remodal/er-button.gts';
-import { hasFocusableDescendant } from '#src/components/ember-remodal/er-button.gts';
+import { hasFocusableDescendant } from '#src/-private/focusable.ts';
 import { setupRemodal } from '#src/test-support/index.ts';
 import {
   captureErrors,

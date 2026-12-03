@@ -13,10 +13,12 @@
  * So: `npm pack`, install the tarball into a throwaway project OUTSIDE this
  * repo, and there —
  *
- *   1. check coverage: every entry point the tarball exposes (literal `exports`
- *      keys plus every file the `./*` and `./*.css` patterns can serve) must be
- *      imported by both fixture files. A new file in `dist/` that nothing
- *      imports fails the gate rather than shipping unverified;
+ *   1. check coverage: the specifiers the tarball's `exports` can serve
+ *      (literal keys, plus every file a pattern key could reach) must equal the
+ *      nine public entries in the runtime fixture, every export target
+ *      must ship, and both fixture files must cover the contract — positively
+ *      for each public entry, negatively (under `@ts-expect-error`) for each
+ *      blocked path;
  *   2. type-check `consumer-types.ts` with `skipLibCheck: false`, reporting the
  *      diagnostics that belong to the fixture or to `ember-remodal` itself;
  *   3. run `consumer-smoke.mjs`, which imports every entry at runtime and
@@ -29,8 +31,9 @@
  * you debug a red gate.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import ts from 'typescript';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -96,21 +99,6 @@ async function installedVersion(name) {
   return manifest.version;
 }
 
-async function filesUnder(dir) {
-  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'),
-    );
-}
-
-/**
- * Every specifier a consumer can write against this package, derived from the
- * packed tarball rather than from a hand-maintained list: literal `exports`
- * keys, plus — for each wildcard key — one specifier per file its target can
- * actually serve.
- */
 /** Every string target reachable through (possibly nested) export conditions. */
 function flattenTargets(value) {
   if (typeof value === 'string') return [value];
@@ -121,56 +109,47 @@ function flattenTargets(value) {
   return [];
 }
 
-async function publishedSpecifiers(packageDir, manifest) {
-  const files = await filesUnder(packageDir);
-  const specifiers = new Set();
-
+/** Literal export targets (every condition) that are missing from the tarball. */
+function missingExportTargets(packageDir, manifest) {
+  const missing = [];
   for (const [key, value] of Object.entries(manifest.exports)) {
-    const subpath = key === '.' ? '' : `/${key.slice(2)}`;
-
-    if (!key.includes('*')) {
-      specifiers.add(`${manifest.name}${subpath}`);
-      continue;
-    }
-
+    if (key.includes('*')) continue;
     for (const target of flattenTargets(value)) {
-      // A non-wildcard target under a wildcard key can serve nothing.
-      if (!target.includes('*')) continue;
-      const [prefix, suffix] = target.slice(2).split('*');
-      for (const file of files) {
-        if (!file.startsWith(prefix) || !file.endsWith(suffix)) continue;
-        const star = file.slice(prefix.length, file.length - suffix.length);
-        if (!star) continue;
-        specifiers.add(`${manifest.name}${subpath.replace('*', star)}`);
+      if (!existsSync(join(packageDir, target))) {
+        missing.push(`exports["${key}"] → ${target} — not in the tarball`);
       }
     }
   }
-
-  return [...specifiers].sort();
+  return missing;
 }
 
-/**
- * Specifiers `consumer-types.ts` imports WITH A BINDING.
- *
- * The binding requirement is not pedantry: TypeScript does not report an
- * unresolvable module for a side-effect-only `import 'x'`, so that form is a
- * gate that cannot fail. Verified: `import 'ember-remodal/styles/nope.css'`
- * and `import 'totally-not-real-pkg'` both type-check clean.
- */
-function boundImports(source) {
+/** A suppressed import proves a path is blocked and cannot count as a positive. */
+function typeImports(source) {
+  const file = ts.createSourceFile(
+    'consumer-types.ts',
+    source,
+    ts.ScriptTarget.Latest,
+  );
+  const lines = source.split('\n');
   const bound = new Set();
-  const sideEffectOnly = new Set();
-
-  for (const [, clause, specifier] of source.matchAll(
-    /\b(?:import|export)\s+([^'";]*?)\s*from\s*['"]([^'"]+)['"]/g,
-  )) {
-    if (clause.trim()) bound.add(specifier);
+  const suppressed = new Set();
+  const problems = [];
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !statement.importClause) continue;
+    const specifier = statement.moduleSpecifier.text;
+    const { line } = file.getLineAndCharacterOfPosition(
+      statement.getStart(file),
+    );
+    const previous = (lines[line - 1] ?? '').trim();
+    if (/^\/\/\s*@ts-ignore\b/.test(previous)) {
+      problems.push(`${specifier} — use a checked @ts-expect-error assertion`);
+    } else if (/^\/\/\s*@ts-expect-error\b/.test(previous)) {
+      suppressed.add(specifier);
+    } else {
+      bound.add(specifier);
+    }
   }
-  for (const [, specifier] of source.matchAll(/\bimport\s*['"]([^'"]+)['"]/g)) {
-    sideEffectOnly.add(specifier);
-  }
-
-  return { bound, sideEffectOnly };
+  return { bound, suppressed, problems };
 }
 
 async function main() {
@@ -236,44 +215,71 @@ async function main() {
       await readFile(join(installed, 'package.json'), 'utf8'),
     );
 
-    // 1. Coverage.
-    const required = await publishedSpecifiers(installed, manifest);
-    const { ENTRIES } = await import(
+    // The fixture lists the supported imports. A wildcard in the manifest is
+    // an unexpected key even if it currently happens to serve just one file.
+    const { ENTRIES, BLOCKED_SPECIFIERS } = await import(
       pathToFileURL(join(gateDir, 'consumer-smoke.mjs')).href
     );
-    const smoked = new Set(ENTRIES.map((entry) => entry.specifier));
-    const { bound, sideEffectOnly } = boundImports(
+    const contract = new Set(ENTRIES.map((entry) => entry.specifier));
+    const required = new Set(
+      Object.keys(manifest.exports).map((key) =>
+        key === '.' ? manifest.name : `${manifest.name}/${key.slice(2)}`,
+      ),
+    );
+    const gaps = missingExportTargets(installed, manifest);
+    for (const specifier of required) {
+      if (!contract.has(specifier))
+        gaps.push(`Unexpected export: ${specifier}`);
+    }
+    for (const specifier of contract) {
+      if (!required.has(specifier)) gaps.push(`Missing export: ${specifier}`);
+    }
+
+    // The type fixture: public entries positively, blocked paths negatively.
+    const { bound, suppressed, problems } = typeImports(
       await readFile(join(gateDir, 'consumer-types.ts'), 'utf8'),
     );
+    gaps.push(...problems);
+    for (const entry of ENTRIES) {
+      const { specifier } = entry;
+      if (entry.types === false) {
+        if (!suppressed.has(specifier)) {
+          gaps.push(
+            `${specifier} — untyped by design; consumer-types.ts must import it under @ts-expect-error to pin that`,
+          );
+        }
+      } else if (!bound.has(specifier)) {
+        gaps.push(
+          `${specifier} — missing an unsuppressed import with a binding in consumer-types.ts`,
+        );
+      }
+    }
+    for (const { specifier } of BLOCKED_SPECIFIERS) {
+      if (!suppressed.has(specifier)) {
+        gaps.push(
+          `${specifier} — blocked, but consumer-types.ts does not assert that it fails to resolve`,
+        );
+      }
+    }
+    for (const specifier of bound) {
+      const ours =
+        specifier === manifest.name ||
+        specifier.startsWith(`${manifest.name}/`);
+      if (ours && !contract.has(specifier)) {
+        gaps.push(
+          `${specifier} — imported as a positive by consumer-types.ts but not in the public contract`,
+        );
+      }
+    }
 
-    const gaps = [];
-    for (const specifier of required) {
-      if (!smoked.has(specifier)) {
-        gaps.push(`${specifier} — not imported by consumer-smoke.mjs`);
-      }
-      if (!bound.has(specifier)) {
-        gaps.push(
-          sideEffectOnly.has(specifier)
-            ? `${specifier} — imported by consumer-types.ts for side effects only, which cannot fail; give it a binding`
-            : `${specifier} — not imported by consumer-types.ts`,
-        );
-      }
-    }
-    for (const specifier of smoked) {
-      if (!required.includes(specifier)) {
-        gaps.push(
-          `${specifier} — listed in consumer-smoke.mjs but no longer reachable through package.json#exports`,
-        );
-      }
-    }
     if (gaps.length > 0) {
       fail(
-        `${gaps.length} published entry point(s) the gate does not cover`,
+        `${gaps.length} gap(s) between the tarball, the public contract and the gate`,
         gaps,
       );
     }
     console.log(
-      `publish gate: ${required.length} published entry points, all covered by both fixture files.`,
+      `publish gate: exports serve exactly the ${contract.size} public entry points, all covered by both fixture files; ${BLOCKED_SPECIFIERS.length} blocked paths asserted.`,
     );
 
     // 2. Types.

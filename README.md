@@ -121,8 +121,8 @@ import 'ember-remodal/styles/ember-remodal.css';
 
 The package ships its own declarations and Glint signatures. `EmberRemodal`,
 `ErButton`, `RemodalService`, `EmberRemodalOptions`, `EmberRemodalArgs`,
-`EmberRemodalSignature`, `EmberRemodalYield`, `ErButtonSignature`, `ModalState`
-and `CloseReason` are all exported from the package root.
+`EmberRemodalSignature`, `EmberRemodalYield`, `ErButtonSignature`,
+`RemodalHandle`, `ModalState` and `CloseReason` are all exported from the package root.
 
 In a **strict-mode** (`.gjs` / `.gts`) app, importing the component is all Glint
 needs. In a **loose-mode (classic) template**, where `{{ember-remodal}}`
@@ -145,6 +145,12 @@ classic app type-errors on every `{{ember-remodal}}` invocation.
 `ember-remodal/template-registry` is a **types-only** entry point — it emits no
 JavaScript, so import it with `import type`, never as a runtime module.
 
+The component and service also support deep imports from
+`ember-remodal/components/ember-remodal`,
+`ember-remodal/components/ember-remodal/er-button` and
+`ember-remodal/services/remodal`. For test helpers, use
+`ember-remodal/test-support`.
+
 ## Usage
 
 ### Inline
@@ -152,7 +158,7 @@ JavaScript, so import it with `import type`, never as a runtime module.
 The component can render everything for you, including the trigger:
 
 ```gjs
-import EmberRemodal from 'ember-remodal/components/ember-remodal';
+import EmberRemodal from 'ember-remodal';
 
 <template>
   <EmberRemodal
@@ -175,7 +181,7 @@ The block receives a hash (conventionally `m`) of button components and actions,
 so you bring your own markup:
 
 ```gjs
-import EmberRemodal from 'ember-remodal/components/ember-remodal';
+import EmberRemodal from 'ember-remodal';
 
 <template>
   <EmberRemodal @title="Custom content" as |m|>
@@ -216,7 +222,7 @@ Render one modal with `@forService={{true}}` (typically in your application
 template), then drive it from anywhere:
 
 ```gjs
-import EmberRemodal from 'ember-remodal/components/ember-remodal';
+import EmberRemodal from 'ember-remodal';
 
 <template>
   <EmberRemodal @forService={{true}} @name="wat" />
@@ -454,6 +460,9 @@ Two consequences worth knowing:
   floor is set by `showModal()` anyway on every engine but one.
 
 ### Styling hooks
+
+For a yielded button, place your class on the focusable control inside the
+block. The delegating span’s `.er-button` class is internal.
 
 Every part of the modal is addressable. **Changed in 3.0:** the bare
 single-word tokens 1.x/2.x emitted beside the namespaced ones (`window`,

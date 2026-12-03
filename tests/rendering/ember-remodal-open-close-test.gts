@@ -1,8 +1,14 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, find, settled, waitUntil } from '@ember/test-helpers';
+import {
+  render,
+  rerender,
+  click,
+  find,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { on } from '@ember/modifier';
-import { run } from '@ember/runloop';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
@@ -787,7 +793,8 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     const modal = await service.open('lazy');
     assert.dom('[data-test-lazy]').exists('rendered while opened');
 
-    const closePromise = run(() => modal.close());
+    const closePromise = modal.close();
+    await rerender();
     assert.strictEqual(modal.state, 'closing', 'the handle reports "closing"');
     assert
       .dom('[data-test-lazy]')

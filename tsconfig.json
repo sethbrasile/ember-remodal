@@ -25,15 +25,24 @@
       (`attw --pack .` plus scripts/check-declaration-deps.mjs), which builds
       before it checks.
     */
+    /*
+      One mapping per literal `package.json#exports` entry that carries types
+      (the stylesheet is covered by vite/client's `*.css` module), and nothing
+      else, so a test that reaches for an unexported path (an
+      `/index` alias, `_app_/*`, `-private/*`) fails to type-check here just as
+      it fails to resolve at bundle time.
+    */
     "paths": {
       "ember-remodal": ["./src/index.ts"],
+      "ember-remodal/components/ember-remodal": [
+        "./src/components/ember-remodal.gts"
+      ],
+      "ember-remodal/components/ember-remodal/er-button": [
+        "./src/components/ember-remodal/er-button.gts"
+      ],
+      "ember-remodal/services/remodal": ["./src/services/remodal.ts"],
       "ember-remodal/test-support": ["./src/test-support/index.ts"],
-      "ember-remodal/components/*": ["./src/components/*.gts"],
-      /* The classic app-tree re-exports ship no declarations of their own (they
-         are not a typed public surface), but the test suite imports one to prove
-         the re-export resolves. */
-      "ember-remodal/_app_/components/*": ["./src/components/*.gts"],
-      "ember-remodal/*": ["./src/*.ts"]
+      "ember-remodal/template-registry": ["./src/template-registry.ts"]
     },
     "types": [
       "ember-source/types",

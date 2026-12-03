@@ -72,7 +72,16 @@ module('Rendering | demo examples', function (hooks) {
     const css = /import '\.\.\/(.+\.css)'/.exec(componentSource)?.[1];
     assert.ok(css, 'the component imports its theme');
     assert.strictEqual(stylesheetImport, `import '${name}/${css}'`);
-    assert.strictEqual(packageExports['./*.css'].default, './dist/*.css');
+    assert.strictEqual(
+      packageExports['./styles/ember-remodal.css'].default,
+      './dist/styles/ember-remodal.css',
+      'the documented stylesheet specifier is a literal export of the shipped file',
+    );
+    assert.strictEqual(
+      stylesheetImport,
+      `import '${name}/styles/ember-remodal.css'`,
+      'and the demo shows exactly that specifier',
+    );
   });
 
   for (const [path, mod] of Object.entries(examples)) {

@@ -1,9 +1,9 @@
 import {
-  resetScrollLockForTesting,
-  scrollLockStateForTesting,
-  setAnimationDisabledForTesting,
-} from '../components/ember-remodal.gts';
-import type { ScrollLockState } from '../components/ember-remodal.gts';
+  resetScrollLock,
+  scrollLockState,
+  setTestSupportAnimationDisabled,
+} from '../-private/shared-state.ts';
+import type { ScrollLockState } from '../-private/shared-state.ts';
 
 // NOTE: this docblock sits BELOW the imports on purpose. ember-eslint-parser
 // mis-maps source offsets when a comment containing non-ASCII characters
@@ -25,6 +25,12 @@ import type { ScrollLockState } from '../components/ember-remodal.gts';
  * by `setupRenderingTest`'s teardown, so a test that ends with a transition
  * still in flight leaves the lock engaged for every test that follows.
  * `setupRemodal` closes that seam.
+ *
+ * That state lives in one internal module, `-private/shared-state.ts`, which
+ * the component imports too. In the built package both reach the same file by
+ * a relative import, so these helpers act on exactly the lock and switch the
+ * rendered component uses. The raw readers and writers stay internal; this
+ * module is the supported way in.
  *
  * Deliberately free of imports from `qunit` and `@ember/test-helpers`: this
  * module is published, and a published entry point that reaches for packages the
@@ -84,7 +90,7 @@ export interface SetupRemodalOptions {
  * hooks yourself.
  */
 export function resetRemodalScrollLock(): void {
-  resetScrollLockForTesting();
+  resetScrollLock();
 }
 
 /**
@@ -93,7 +99,7 @@ export function resetRemodalScrollLock(): void {
  * turns it back off again when the test module is done.
  */
 export function setRemodalAnimationDisabled(disabled: boolean): void {
-  setAnimationDisabledForTesting(disabled);
+  setTestSupportAnimationDisabled(disabled);
 }
 
 /**
@@ -117,9 +123,9 @@ export function setupRemodal(
     // The lock must never be engaged as a test STARTS. If it is, the leak
     // outlived a previous test's teardown entirely — the one failure mode the
     // afterEach hook below cannot see, because it runs before that teardown.
-    const state = scrollLockStateForTesting();
-    resetScrollLockForTesting();
-    setAnimationDisabledForTesting(disableAnimation);
+    const state = scrollLockState();
+    resetScrollLock();
+    setTestSupportAnimationDisabled(disableAnimation);
 
     if (state.holders > 0 || state.locked) {
       assert.pushResult({
@@ -132,7 +138,7 @@ export function setupRemodal(
   });
 
   hooks.afterEach(function (assert) {
-    const state = scrollLockStateForTesting();
+    const state = scrollLockState();
     // A modal that is still rendered and not closed legitimately holds the
     // lock: this hook runs BEFORE `setupRenderingTest`'s teardown (QUnit runs
     // afterEach hooks in reverse registration order), and destroying the modal
@@ -144,8 +150,8 @@ export function setupRemodal(
     );
     // Reset unconditionally, before judging: the force-reset is the
     // load-bearing half, and it turns a cascade into one localized failure.
-    setAnimationDisabledForTesting(false);
-    resetScrollLockForTesting();
+    setTestSupportAnimationDisabled(false);
+    resetScrollLock();
 
     if (!accountedFor && (state.holders > 0 || state.locked)) {
       assert.pushResult({

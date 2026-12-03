@@ -23,20 +23,31 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./components/ember-remodal": {
+      "types": "./declarations/components/ember-remodal.d.ts",
+      "default": "./dist/components/ember-remodal.js"
+    },
+    "./components/ember-remodal/er-button": {
+      "types": "./declarations/components/ember-remodal/er-button.d.ts",
+      "default": "./dist/components/ember-remodal/er-button.js"
+    },
+    "./services/remodal": {
+      "types": "./declarations/services/remodal.d.ts",
+      "default": "./dist/services/remodal.js"
+    },
     "./test-support": {
       "types": "./declarations/test-support/index.d.ts",
       "default": "./dist/test-support/index.js"
     },
-    "./addon-main.js": "./addon-main.cjs",
-    "./package.json": "./package.json",
-    "./*.css": {
-      "types": "./declarations/*.d.css.ts",
-      "default": "./dist/*.css"
+    "./template-registry": {
+      "types": "./declarations/template-registry.d.ts"
     },
-    "./*": {
-      "types": "./declarations/*.d.ts",
-      "default": "./dist/*.js"
-    }
+    "./styles/ember-remodal.css": {
+      "types": "./declarations/styles/ember-remodal.d.css.ts",
+      "default": "./dist/styles/ember-remodal.css"
+    },
+    "./package.json": "./package.json",
+    "./addon-main.js": "./addon-main.cjs"
   },
   "publishConfig": {
     "tag": "beta"

@@ -12,6 +12,11 @@ Issue numbers refer to
   that just opened. Import the type from `ember-remodal`. See the
   [beta.0 migration notes](MIGRATION.md#moving-from-the-beta0-component-type-to-remodalhandle)
   for changes to instance reads and option writes.
+- Package exports now list the supported imports explicitly. Use
+  `ember-remodal` for components and the service, `ember-remodal/test-support`
+  for test helpers and `import type` for the Glint registry. See
+  [Updating beta.0 imports](MIGRATION.md#updating-beta0-imports) for the
+  replacements for `/index`, `/_app_/` and the raw testing functions.
 - When all IDs in `@ariaLabelledBy` are missing, the dialog uses `@ariaLabel`
   or the text of `@title` until a referenced heading renders.
 - Updated `@embroider/addon-shim` to require 1.11.0 or later in the 1.x line,

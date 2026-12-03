@@ -54,9 +54,9 @@ installs with `--frozen-lockfile`.
 
 `pnpm test` first runs `build:dist` and then `scripts/link-self.mjs`, which links
 the package into its own `node_modules`. That is what lets the suite import the
-addon by package name (`ember-remodal`, `ember-remodal/test-support`,
-`ember-remodal/_app_/…`) and so exercise the `exports` map and the app-tree
-re-exports, rather than only reaching `src/` through the `#src/*` import alias. A
+addon by package name and exercise `exports` through the built component,
+service and test helpers. The installed-tarball gate loads all three classic
+re-exports from their physical targets in `ember-addon.app-js`. A
 cold `pnpm install && pnpm test` therefore works with no extra steps.
 
 Every rendering module calls `setupRemodal(hooks)` from the addon's own

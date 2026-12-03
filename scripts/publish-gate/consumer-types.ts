@@ -13,6 +13,11 @@
  * side-effect-only `import 'x'` is not usable as a gate: TypeScript does not
  * report an unresolvable module for one, so such an import passes even when the
  * entry point does not exist. The runner enforces the binding rule.
+ *
+ * The runner counts an import as covering a public entry only when it is NOT
+ * under `@ts-expect-error`. Suppressed imports are negatives: each one is a
+ * single-line namespace import whose only possible error is "cannot resolve",
+ * so the directive goes unused (and fails the gate) if the path ever resolves.
  */
 
 import EmberRemodalDefault, {
@@ -30,7 +35,6 @@ import type {
   ModalState,
   RemodalHandle,
 } from 'ember-remodal';
-import * as indexEntry from 'ember-remodal/index';
 
 import {
   remodalDialog,
@@ -44,7 +48,6 @@ import type {
   RemodalTestHooks,
   SetupRemodalOptions,
 } from 'ember-remodal/test-support';
-import * as testSupportEntry from 'ember-remodal/test-support/index';
 
 import EmberRemodalComponent from 'ember-remodal/components/ember-remodal';
 import ErButtonComponent from 'ember-remodal/components/ember-remodal/er-button';
@@ -52,10 +55,19 @@ import type { ErButtonSignature } from 'ember-remodal/components/ember-remodal/e
 import RemodalServiceEntry from 'ember-remodal/services/remodal';
 import type Registry from 'ember-remodal/template-registry';
 
+// Namespace views of the runtime entries. `typeof` a module namespace lists its
+// VALUE exports only, so the exact-key checks below pin each module's runtime
+// surface, and `Module.Name` type references probe its type exports.
+import type * as RootModule from 'ember-remodal';
+import type * as ComponentModule from 'ember-remodal/components/ember-remodal';
+import type * as ButtonModule from 'ember-remodal/components/ember-remodal/er-button';
+import type * as ServiceModule from 'ember-remodal/services/remodal';
+import type * as TestSupportModule from 'ember-remodal/test-support';
+
 // The README tells consumers to import this specifier. A namespace import
 // rather than `import 'ember-remodal/styles/ember-remodal.css'` on purpose: the
 // side-effect form cannot fail, this form does unless `exports` gives the
-// `./*.css` entry a `types` condition that resolves.
+// stylesheet entry a `types` condition that resolves.
 import * as stylesheet from 'ember-remodal/styles/ember-remodal.css';
 
 import manifest from 'ember-remodal/package.json' with { type: 'json' };
@@ -68,18 +80,38 @@ import type Service from '@ember/service';
 // `addon-main.js` is the build-time hook ember-cli requires from Node. It is
 // deliberately untyped — no app's TypeScript ever sees it — and this pins that:
 // if it ever grows a declaration, the unused directive fails the gate and the
-// decision gets revisited instead of drifting.
+// decision gets revisited instead of drifting. The runner does not count this
+// as positive coverage (the directive would also accept "cannot resolve"); the
+// entry is marked `types: false` in the smoke, which proves it loads.
 // @ts-expect-error -- untyped by design
 import addonMain from 'ember-remodal/addon-main.js';
 
-// Same for the classic app-tree re-exports: they are resolver fodder, not a
-// typed public surface, so `./*`'s `types` condition finds nothing for them.
-// @ts-expect-error -- untyped by design
-import appTreeComponent from 'ember-remodal/_app_/components/ember-remodal';
-// @ts-expect-error -- untyped by design
-import appTreeButton from 'ember-remodal/_app_/components/ember-remodal/er-button';
-// @ts-expect-error -- untyped by design
-import appTreeService from 'ember-remodal/_app_/services/remodal';
+// Paths outside the nine-entry contract must not resolve for TypeScript either.
+// The runner requires one of these for every `BLOCKED_SPECIFIERS` entry in
+// `consumer-smoke.mjs`; the smoke proves each one's file really ships.
+// @ts-expect-error -- the root `/index` alias is not exported
+import type * as BlockedRootIndex from 'ember-remodal/index';
+// @ts-expect-error -- the test-support `/index` alias is not exported
+import type * as BlockedTestSupportIndex from 'ember-remodal/test-support/index';
+// @ts-expect-error -- the classic app tree is reached through app-js metadata
+import type * as BlockedAppComponent from 'ember-remodal/_app_/components/ember-remodal';
+// @ts-expect-error -- the classic app tree is reached through app-js metadata
+import type * as BlockedAppButton from 'ember-remodal/_app_/components/ember-remodal/er-button';
+// @ts-expect-error -- the classic app tree is reached through app-js metadata
+import type * as BlockedAppService from 'ember-remodal/_app_/services/remodal';
+// @ts-expect-error -- internal implementation modules are not exported
+import type * as BlockedRegistry from 'ember-remodal/-private/registry';
+
+// Exported so that no "declared but never read" diagnostic can land on the
+// import lines above and satisfy their directives instead.
+export type BlockedSpecifiers = [
+  typeof BlockedRootIndex,
+  typeof BlockedTestSupportIndex,
+  typeof BlockedAppComponent,
+  typeof BlockedAppButton,
+  typeof BlockedAppService,
+  typeof BlockedRegistry,
+];
 
 // --- the shapes, not just the specifiers -------------------------------------
 
@@ -155,6 +187,63 @@ expectTrue<
 >();
 expectTrue<Equal<RootErButtonSignature, ErButtonSignature>>();
 
+// Exact runtime exports per entry. An extra value — a `*ForTesting` seam, the
+// button's focusability predicate — fails these as surely as a missing one.
+expectTrue<
+  Equal<
+    keyof typeof RootModule,
+    'default' | 'EmberRemodal' | 'ErButton' | 'RemodalService'
+  >
+>();
+expectTrue<Equal<keyof typeof ComponentModule, 'default'>>();
+expectTrue<Equal<keyof typeof ButtonModule, 'default'>>();
+expectTrue<Equal<keyof typeof ServiceModule, 'default'>>();
+expectTrue<
+  Equal<
+    keyof typeof TestSupportModule,
+    | 'remodalDialog'
+    | 'remodalDialogs'
+    | 'resetRemodalScrollLock'
+    | 'setRemodalAnimationDisabled'
+    | 'setupRemodal'
+  >
+>();
+
+// The deep entries declare the same classes as the root.
+expectTrue<Equal<typeof ComponentModule.default, typeof EmberRemodal>>();
+expectTrue<Equal<typeof ButtonModule.default, typeof ErButton>>();
+expectTrue<Equal<typeof ServiceModule.default, typeof RemodalService>>();
+expectTrue<Equal<typeof RootModule.default, typeof EmberRemodal>>();
+
+// The component entry keeps its existing domain and signature types.
+export type ComponentEntryTypes = [
+  ComponentModule.CloseReason,
+  ComponentModule.EmberRemodalArgs,
+  ComponentModule.EmberRemodalOptions,
+  ComponentModule.EmberRemodalSignature,
+  ComponentModule.EmberRemodalYield,
+  ComponentModule.ModalState,
+  ButtonModule.ErButtonSignature,
+];
+
+// Types that must not be importable from any public module. Each element is a
+// qualified reference into a namespace that resolves positively above, so the
+// only error it can raise is "has no exported member".
+export type AbsentTypeExports = [
+  // @ts-expect-error -- the scroll-lock snapshot is internal
+  ComponentModule.ScrollLockState,
+  // @ts-expect-error -- and not re-exported by test support
+  TestSupportModule.ScrollLockState,
+  // @ts-expect-error -- or by the root
+  RootModule.ScrollLockState,
+  // @ts-expect-error -- consumers take the handle type from the root
+  ComponentModule.RemodalHandle,
+  // @ts-expect-error -- not from the service entry either
+  ServiceModule.RemodalHandle,
+  // @ts-expect-error -- the button signature lives on the button entry
+  ComponentModule.ErButtonSignature,
+];
+
 declare const button: ErButton;
 
 // Each line must stay an error; an unused directive fails the gate.
@@ -220,21 +309,16 @@ export const surface = {
   EmberRemodal,
   ErButton,
   RemodalService,
-  indexEntry,
   remodalDialog,
   remodalDialogs,
   resetRemodalScrollLock,
   setRemodalAnimationDisabled,
   setupRemodal,
-  testSupportEntry,
   EmberRemodalComponent,
   ErButtonComponent,
   RemodalServiceEntry,
   stylesheet,
   addonMain,
-  appTreeComponent,
-  appTreeButton,
-  appTreeService,
   opened,
   closed,
   chained,

@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { warn } from '@ember/debug';
 import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
+import { hasFocusableDescendant } from '../../-private/focusable.ts';
 
 export interface ErButtonSignature {
   Args: {
@@ -14,37 +15,9 @@ export interface ErButtonSignature {
   Element: HTMLSpanElement;
 }
 
-// Anything that can take keyboard focus. Deliberately lenient — disabled
-// controls, `tabindex="-1"` and programmatically-focused containers all count,
-// because a false "your trigger is keyboard-unreachable" warning is worse than
-// a missed one. `<button>` alone covers the overwhelmingly common case.
-//
-// That error bias is correct HERE and nowhere else. This predicate is for the
-// trigger-reachability warning below, full stop. It used to back the modal's
-// "does this have a way out?" gate too, where the bias inverts: a false
-// positive there suppressed Escape and left the user trapped. The modal now
-// enumerates its exits instead (see `exits` in ember-remodal.gts) — do not
-// wire this back into that decision.
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'button',
-  'details',
-  'summary',
-  'iframe',
-  'input',
-  'select',
-  'textarea',
-  'audio[controls]',
-  'video[controls]',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[tabindex]',
-].join(',');
-
-export function hasFocusableDescendant(root: Element | null): boolean {
-  return root !== null && root.querySelector(FOCUSABLE_SELECTOR) !== null;
-}
-
+// The focusability predicate behind the warning below lives in
+// `-private/focusable.ts`, so this public module exports only the component and
+// its signature.
 const MISSING_FOCUSABLE_CONTENT_MESSAGE =
   'ember-remodal: the yielded <m.open> / <m.confirm> / <m.cancel> components render a click-delegating <span>, so the block must contain your own focusable control. `<m.open>Open modal</m.open>` produces a trigger that mouse users can click but keyboard users can never reach (WCAG 2.1.1). Wrap the label in a real control: `<m.open><button type="button">Open modal</button></m.open>`.';
 

@@ -489,6 +489,23 @@ options into arguments or `service.open(name, options)`. For a confirmation or
 cancellation, call the matching method to run the callback and supply its close
 reason. A plain `close()` takes no argument.
 
+### Updating beta.0 imports
+
+Replace `ember-remodal/index` with `ember-remodal` and
+`ember-remodal/test-support/index` with `ember-remodal/test-support`. For a
+direct `_app_` import, use the named `EmberRemodal`, `ErButton` or
+`RemodalService` export from the root. Classic template and service lookups
+continue to use their existing names. Glint registry augmentation uses
+`import type EmberRemodalRegistry from 'ember-remodal/template-registry'`.
+
+If your tests imported `resetScrollLockForTesting` or
+`setAnimationDisabledForTesting` from the component, use
+`resetRemodalScrollLock` or `setRemodalAnimationDisabled` from
+`ember-remodal/test-support`. For leak detection, `setupRemodal(hooks)`
+checks the lock after each test and releases it. The raw lock state and the
+button's focusability check are internal. For custom button styling, put
+your own class on the focusable control inside the yielded block.
+
 ### The `modal` property (and `getState()`) is removed
 
 2.x exposed the wrapped jQuery remodal instance as `modal`, which is how the

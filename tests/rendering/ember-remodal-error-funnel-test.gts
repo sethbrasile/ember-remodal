@@ -2,7 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, settled } from '@ember/test-helpers';
 import EmberRemodal from '#src/components/ember-remodal.gts';
-import { scrollLockStateForTesting } from '#src/components/ember-remodal.gts';
+import { scrollLockState } from '#src/-private/shared-state.ts';
 import type { RemodalHandle } from '#src/index.ts';
 import componentSource from '../../src/components/ember-remodal.gts?raw';
 import {
@@ -14,8 +14,7 @@ import { setupRemodal } from '#src/test-support/index.ts';
 
 // The brand `domHandler` attaches. Looked up from the global symbol registry
 // rather than imported, so the component does not have to export a testing seam
-// for the assertion below (the package's "./*" entry would make one
-// semver-visible).
+// for the assertion below from its public module.
 const DOM_HANDLER = Symbol.for('ember-remodal:dom-handler');
 
 /**
@@ -346,10 +345,7 @@ module('Rendering | ember-remodal | error funnel', function (hooks) {
 
     const modal = await service.open('disconnected');
     const element = dialog();
-    assert.true(
-      scrollLockStateForTesting().locked,
-      'the scroll lock is held while open',
-    );
+    assert.true(scrollLockState().locked, 'the scroll lock is held while open');
 
     // A close is in flight — state 'closing', lock still held — when something
     // outside the addon closes the <dialog> and takes it out of the document,
@@ -382,10 +378,10 @@ module('Rendering | ember-remodal | error funnel', function (hooks) {
       'state did not strand at "closing" (the setState)',
     );
     assert.false(
-      scrollLockStateForTesting().locked,
+      scrollLockState().locked,
       'and the document scroll lock went with it (also the setState)',
     );
-    assert.strictEqual(scrollLockStateForTesting().holders, 0);
+    assert.strictEqual(scrollLockState().holders, 0);
 
     await closing;
   });
