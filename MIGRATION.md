@@ -502,8 +502,10 @@ If your tests imported `resetScrollLockForTesting` or
 `setAnimationDisabledForTesting` from the component, use
 `resetRemodalScrollLock` or `setRemodalAnimationDisabled` from
 `ember-remodal/test-support`. For leak detection, `setupRemodal(hooks)`
-checks the lock after each test and releases it. The raw lock state and the
-button's focusability check are internal. For custom button styling, put
+checks the lock after each test and releases it. The raw lock state
+(`scrollLockStateForTesting` and its `ScrollLockState` type) and the button's
+focusability check (`hasFocusableDescendant`) are internal and have no public
+replacement. For custom button styling, put
 your own class on the focusable control inside the yielded block.
 
 ### The `modal` property (and `getState()`) is removed

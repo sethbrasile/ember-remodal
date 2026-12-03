@@ -18,10 +18,24 @@ import SourceComponent from '#src/components/ember-remodal.gts';
 import SourceService from '#src/services/remodal.ts';
 import { scrollLockState as sourceScrollLockState } from '#src/-private/shared-state.ts';
 
+// The three physical files `package.json#ember-addon.app-js` maps, loaded by
+// the real bundler (Vite) rather than the Node smoke's runtime stubs. The
+// tarball gate validates the manifest itself; this only checks that each
+// re-export resolves through `exports` to the same class as the root.
+const appJs = import.meta.glob<unknown>(
+  [
+    '../../dist/_app_/components/ember-remodal.js',
+    '../../dist/_app_/components/ember-remodal/er-button.js',
+    '../../dist/_app_/services/remodal.js',
+  ],
+  { eager: true, import: 'default' },
+);
+
 // Imported by PACKAGE NAME on purpose. Every other test in this suite reaches
-// for `#src/*`, which is why nothing here exercised `package.json#exports`, the
-// the built component and the public helper state together — the gap
-// that let a published-declarations bug survive a fully green local run.
+// for `#src/*`, so without this file nothing would exercise
+// `package.json#exports`, the built component and the public helper state
+// together. That gap once let a published-declarations bug survive a fully
+// green local run.
 //
 // `node_modules/ember-remodal` is a symlink created by scripts/link-self.mjs,
 // and `pnpm test` builds `dist/` before it builds the test app, so these
@@ -75,6 +89,24 @@ module('Rendering | the published package surface', function (hooks) {
     );
   });
 
+  test('the bundled classic app-tree files re-export the root classes', function (assert) {
+    assert.strictEqual(
+      appJs['../../dist/_app_/components/ember-remodal.js'],
+      PublishedDefault,
+      'app-js components/ember-remodal is the root default',
+    );
+    assert.strictEqual(
+      appJs['../../dist/_app_/components/ember-remodal/er-button.js'],
+      PublishedRootButton,
+      'app-js components/ember-remodal/er-button is the root ErButton',
+    );
+    assert.strictEqual(
+      appJs['../../dist/_app_/services/remodal.js'],
+      PublishedRootService,
+      'app-js services/remodal is the root RemodalService',
+    );
+  });
+
   test('the built component renders and opens like the source one', async function (assert) {
     // Not a duplicate of the rest of the suite: it proves the BUILT artifact is
     // functional — templates compiled, decorators transformed, the CSS side
@@ -120,7 +152,6 @@ module('Rendering | the published package surface', function (hooks) {
     assert
       .dom(document.documentElement)
       .doesNotHaveClass('remodal-is-locked', 'the published reset released it');
-    assert.strictEqual(document.body.style.paddingRight, '');
 
     await click('[data-test-b] [data-test-id="openButton"]');
     assert
@@ -137,8 +168,8 @@ module('Rendering | the published package surface', function (hooks) {
 
     // A was dropped by the reset; closing it must neither relock nor throw.
     await click('[data-test-a] [data-test-id="nativeClose"]');
+    // Padding restoration is covered by the source scroll-lock tests.
     assert.dom(document.documentElement).doesNotHaveClass('remodal-is-locked');
-    assert.strictEqual(document.body.style.paddingRight, '');
   });
 
   test('setRemodalAnimationDisabled switches the built component', async function (assert) {

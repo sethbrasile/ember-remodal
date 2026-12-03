@@ -13,9 +13,9 @@
  * So: `npm pack`, install the tarball into a throwaway project OUTSIDE this
  * repo, and there —
  *
- *   1. check coverage: the specifiers the tarball's `exports` can serve
- *      (literal keys, plus every file a pattern key could reach) must equal the
- *      nine public entries in the runtime fixture, every export target
+ *   1. check coverage: the tarball's literal `exports` keys must equal the
+ *      nine public entries in the runtime fixture (pattern keys are never
+ *      expanded; any wildcard key is reported as unexpected), every export target
  *      must ship, and both fixture files must cover the contract — positively
  *      for each public entry, negatively (under `@ts-expect-error`) for each
  *      blocked path;

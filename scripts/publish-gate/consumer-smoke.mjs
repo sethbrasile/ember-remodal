@@ -119,10 +119,14 @@ export const BLOCKED_SPECIFIERS = [
     specifier: 'ember-remodal/_app_/services/remodal',
     file: 'dist/_app_/services/remodal.js',
   },
-  // An actual internal implementation module.
+  // Actual internal implementation modules.
   {
     specifier: 'ember-remodal/-private/registry',
     file: 'dist/-private/registry.js',
+  },
+  {
+    specifier: 'ember-remodal/-private/shared-state',
+    file: 'dist/-private/shared-state.js',
   },
 ];
 
@@ -286,6 +290,9 @@ async function checkAppJs() {
   );
   const appJs = manifest['ember-addon']?.['app-js'] ?? {};
   const root = namespaces.get(PACKAGE);
+  if (!root) {
+    failures.push('app-js: the root entry did not load');
+  }
 
   const expectedKeys = Object.keys(APP_JS).sort();
   const actualKeys = Object.keys(appJs).sort();
@@ -312,9 +319,12 @@ async function checkAppJs() {
     }
     try {
       const namespace = await import(pathToFileURL(file).href);
+      if (!root) {
+        continue;
+      }
       check(
         `${label} → ${target} re-exports root ${rootName}`,
-        root !== undefined && namespace.default === root[rootName],
+        namespace.default === root[rootName],
         `its default export is not the root ${rootName} class`,
       );
     } catch (error) {

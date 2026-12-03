@@ -1,14 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import {
-  render,
-  rerender,
-  click,
-  find,
-  settled,
-  waitUntil,
-} from '@ember/test-helpers';
+import { render, click, find, settled, waitUntil } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
+import { run } from '@ember/runloop';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
@@ -775,7 +769,9 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     // rendered content driven by `{{#if m.isOpen}}` was torn out the instant
     // close() was called, before the closing animation had a chance to play.
     // isOpen is template-only in 3.x, so this asserts what the block renders.
-    // Flush the render caused by close() while its transition is pending.
+    // close() sets 'closing' synchronously; ending an explicit run loop flushes
+    // that render before any microtask can finish the close, so the observation
+    // is deterministic even if the animation settles immediately.
     const service = lookupService(this);
 
     await render(
@@ -793,8 +789,13 @@ module('Rendering | ember-remodal | open and close', function (hooks) {
     const modal = await service.open('lazy');
     assert.dom('[data-test-lazy]').exists('rendered while opened');
 
-    const closePromise = modal.close();
-    await rerender();
+    let closePromise!: Promise<RemodalHandle>;
+    // Test instrumentation only: a synchronous render flush is the one way to
+    // observe the 'closing' frame without racing the close's continuation.
+    // eslint-disable-next-line ember/no-runloop
+    run(() => {
+      closePromise = modal.close();
+    });
     assert.strictEqual(modal.state, 'closing', 'the handle reports "closing"');
     assert
       .dom('[data-test-lazy]')
