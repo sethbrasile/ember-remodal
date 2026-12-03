@@ -42,15 +42,19 @@ Seth agreed on December 2 to ship the 3.x public contract in 3.0.0-beta.1. Befor
 | er-9jj.1 | Decide the exit criteria for the beta | S | Owner decision | Agreed December 2, recorded above |
 | er-9jj.2 | Design the 3.x public contract | M | High | Closed. Seth approved the [contract spec](../specs/2026-12-02-3x-public-contract-design.md) at `ca958bc` |
 | er-9jj.3 | Narrow the component and service surface to that contract | L | Medium | Complete at `c057cbe`. Opus reviewed the implementation. Lint and 275 Chrome tests passed. The installed handle declarations passed consumer checks |
-| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | Reopened after the independent consumer builds. Embroider needs a public specifier for each physical app-tree target. Repair in progress |
+| er-9jj.4 | Make the `exports` map list only real, public entry points, including `template-registry` | S | Medium | Closed at `3a16e53`. Ember 5.8 and 6.12 both built and ran the installed tarball. All nine public entries, eight blocked imports, and three classic app-tree targets passed |
 | er-9jj.5 | Fall back to the label when `@ariaLabelledBy` does not resolve | S | Low | Complete on `pending/3.0-final` at `e83f93e`. 260 browser tests passed |
 | er-9jj.6 | Resolve the open Dependabot alerts on `master` | S | Low | Shim update at `1028bc8` clears all three production advisories. Recheck after approved integration and obtain approval for residual dev-only dismissals |
 | er-9jj.7 | Run the audit prompt's sectioned path on a large app | M | Medium | Awaiting Seth’s app selection for the sectioned audit |
 | er-9jj.8 | Triage the nine old GitHub issues and draft PR #54 | S | Low | Ten individual dispositions and proposed comments on the bead. Seth approves before stable, posting follows stable |
-| er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | Candidate `b147b60` withheld. Ember 5.8 and 6.12 both rejected its app-tree metadata during the consumer build |
+| er-9jj.9 | Publish 3.0.0-beta.1 on `beta` | S | Medium | Verified candidate at `3a16e53`. Awaiting Seth’s master integration approval and npm publish. Start the 14-day soak from registry publication |
 | er-9jj.10 | Release 3.0.0 on `latest` | M | Medium | When the criteria from .1 are met, with Seth's approval |
 
-The five-member handle and explicit package imports are ready for beta.1. Release-day verification below applies to the beta and stable candidates.
+**Beta.1 release candidate, December 2.** Clean package commit `3a16e533253a9c10cfe4fcf981c1b0f11e78bc25` on `pending/3.0-final`. The 54-file tarball has SHA-256 `7ccd223a8dfc64a268fd66f33f758e9a921b6c80d601545bafef8fa508ff24e7`. The artifact, manual publish block and host logs are in `.agents/qc/release-candidates-2026-12-02-3a16e53/`. All 279 addon Chrome tests, lint, the demo build, 56 installed-package runtime assertions and the consumer declaration checks passed. The production lockfile audit with no exclusions found zero advisories across 46 dependencies. Both the Ember 5.8 compatibility host and Ember 6.12 strict host verified every installed package file against that tarball, built and passed in Chrome. Fable found no blocker in the repaired implementation.
+
+The first candidate at `b147b60` failed both independent builds because Embroider could not reverse-resolve the classic app-tree files. The replacement uses the three supported deep imports for those files. Importing the service through its deep path now goes through the package root, which also imports the component and its theme.
+
+Seth approves moving `master`, which runs CI, deploys the demo and updates `dist`. Seth publishes the retained file to `beta`; `latest` stays at 2.19.0. Record the publication time and earliest stable date once the version appears on npm.
 
 ## Release map
 

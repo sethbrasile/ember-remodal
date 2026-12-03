@@ -51,4 +51,6 @@ Work in `package.json`, `src/test-support/index.ts`, the component and button mo
 Both the Ember 5.8 compatibility build and Ember 6.12 strict build rejected the first beta.1 candidate at `b147b60`. Embroider reverse-resolves the files in `ember-addon.app-js` through the package export map when it merges the addon into an application. Loading a physical file in the package gate did not exercise that step.
 
 - [x] Route the three supported deep imports to those same app-tree files. Each wrapper re-exports its class from the root. Verify that every metadata target resolves from its public specifier and retains class identity.
-- [ ] Pack a replacement from a clean commit, install those exact bytes into both hosts and run the browser tests.
+- [x] Pack a replacement from a clean commit, install those exact bytes into both hosts and run the browser tests.
+
+Clean package commit `3a16e53` passed in both independent hosts. The final whole-branch review and scoped re-review are complete. See the release table for the exact artifact.
